@@ -17,6 +17,7 @@ Wir wollen den Laser schneller, besser und zuverlässiger machen. Kern der Aktio
 Folgendes ist für die Elektronik geplant:
 * Kompletter Austausch des Schaltschranks
 * Neuer Controller
++ Neues Controll Display
 * Neue Schrittmotor Treiber
 * Neue Netzteile
 * Sauberer Schaltschrank Aufbau auf Metallplatte
