@@ -40,3 +40,5 @@ Folgendes ist für die Optik geplant:
 
 # Umsetzung
 Die jeweilige Umsetzung ist in separaten Seiten getracked
+**Elektronik**:
+https://github.com/FREILab/Lasercutter/wiki/Revision:-Elektronik
