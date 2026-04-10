@@ -17,10 +17,11 @@ Als Ausgangspunkt kann ein typisches Schaltbild des neuen Controllers Ruida 6442
 # Änderungen:
 ## X-Schrittmotor + Treiber + Versorgungsspannung
 Für eine deutlich schnelle Gravier Operation brauchen wir ein spürbares Upgrade der X-Achsen Kinematik.
-Wir bleiben bei der open loop, gehen aber auf eine höhere Spannung, mehr strom und geringere Induktivität:
+Wir bleiben bei der open loop, gehen aber auf eine höhere Spannung (48V), mehr Strom (3A) und geringere Induktivität:
 - Alt: ST4118M1206-A NEMA 17 39.6 Ncm 1.8 °/step 0.85 A
 - Neu: **ST4118L3004-A** | NEMA 17 | 42 mm*48.5mm | 50 Ncm | 1.8 °/step | 3.0 A | 1.03 mH | € 33,50
 
 Für den Treiber:
 Hier braucht es genug Spannungsreserve, es bietet sich an der **DM860T**
 
+Für die Y-Achse behalten wir den aktuellen **Vexta PKP266D28A2**, aber upgraden den Treiber auch auf den **DM860T** und 48V
