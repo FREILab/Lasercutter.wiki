@@ -1,6 +1,8 @@
 Hier wird die Änderung der Elektronik des Laser Cutters dokumentiert
 
+# Einleitung
 Ausgangslage ist ein modifizierter lasersur:
+
 <a href="https://github.com/user-attachments/assets/09b9b2c6-7833-4617-998c-ad98c0e6500f" target="_blank">
   <img src="https://github.com/user-attachments/assets/09b9b2c6-7833-4617-998c-ad98c0e6500f" width="800" alt="Lasersaur_alt">
 </a>
@@ -11,3 +13,14 @@ Als Ausgangspunkt kann ein typisches Schaltbild des neuen Controllers Ruida 6442
 <a href="https://github.com/user-attachments/assets/2b3853b1-c2e9-47e8-8a52-639d8fde68d8" target="_blank">
   <img src="https://github.com/user-attachments/assets/2b3853b1-c2e9-47e8-8a52-639d8fde68d8" width="800" alt="Ruida_example">
 </a>
+
+# Änderungen:
+## X-Schrittmotor + Treiber + Versorgungsspannung
+Für eine deutlich schnelle Gravier Operation brauchen wir ein spürbares Upgrade der X-Achsen Kinematik.
+Wir bleiben bei der open loop, gehen aber auf eine höhere Spannung, mehr strom und geringere Induktivität:
+- Alt: ST4118M1206-A NEMA 17 39.6 Ncm 1.8 °/step 0.85 A
+- Neu: **ST4118L3004-A** | NEMA 17 | 42 mm*48.5mm | 50 Ncm | 1.8 °/step | 3.0 A | 1.03 mH | € 33,50
+
+Für den Treiber:
+Hier braucht es genug Spannungsreserve, es bietet sich an der **DM860T**
+
