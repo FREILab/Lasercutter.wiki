@@ -27,7 +27,7 @@ Hier braucht es genug Spannungsreserve, es bietet sich an der **DM860T**
 Für die Y-Achse behalten wir den aktuellen **Vexta PKP266D28A2**, aber upgraden den Treiber auch auf den **DM860T** und 48V
 
 ## Switches
-die Türschlater werden beibehalten. es gibt je zwei von NO und zwei NC an der Türe. des weiteren Endschalter für die beiden Achsen (je 1x NC)
+die Türschalter werden beibehalten. Es gibt je zwei von NO und zwei NC an der Türe. des weiteren Endschalter für die beiden Achsen (je 1x NC)
 * NO: [MK04-1A66B-500W](https://mou.sr/41sUYBq)
 * NC: [MK04-1B90C-500W](https://mou.sr/41oe7V7)
 * passende magnete: [876-2500000004](https://mou.sr/47XAVyF)
