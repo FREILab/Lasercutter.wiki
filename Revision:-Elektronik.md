@@ -31,3 +31,19 @@ die Türschalter werden beibehalten. Es gibt je zwei von NO und zwei NC an der T
 * NO: [MK04-1A66B-500W](https://mou.sr/41sUYBq)
 * NC: [MK04-1B90C-500W](https://mou.sr/41oe7V7)
 * passende magnete: [876-2500000004](https://mou.sr/47XAVyF)
+
+## Laser Control
+Der Ruida Controller empfiehlt für CO2 röhren die analoge steuern statt der PWM Steuerung. Daher wird hier die Steuerung etwas angepasst.
+Es wird auch eine safety loop an dem WP implementiert
+
+| Pin (Ruida) | Signal Name | Laser-PSU | Extern / Sicherheit | Beschreibung |
+| :--- | :--- | :--- | :--- | :--- |
+| NC5-1 | GND | GND | Masse-Schiene | Gemeinsame Masse für alle Komponenten |
+| NC5-2 | L-ON1 | TL | - | Laser-Aktivierung |
+| NC5-3 | LPWM1 | - | - | PWM-Signal (optional) |
+| NC5-4 | WP1 | - | Türschalter / Deckel | Ruida überwacht Gehäuse-Sicherheit |
+| NC5-5 | L-AN1 | IN | - | Analoge Leistung (0-5V) |
+| &nbsp; | &nbsp; | WP | Wasserkühlung / Chiller | PSU überwacht direkt den Durchfluss |
+| &nbsp; | &nbsp; | TH | - | unbenutzt |
+| &nbsp; | &nbsp; | 5V | - | Hilfsspannung |
+
