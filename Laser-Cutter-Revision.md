@@ -44,3 +44,10 @@ Folgendes ist für die Optik geplant:
 Die jeweilige Umsetzung ist in separaten Seiten getracked
 **Elektronik**:
 https://github.com/FREILab/Lasercutter/wiki/Revision:-Elektronik
+
+Direkte Unterabschnitte der Elektronik-Dokumentation:
+- Redesign-Verbindungen (nach Geraeten): https://github.com/FREILab/Lasercutter/wiki/Revision:-Elektronik#redesign-verbindungen-nach-geraeten
+- Kette X-Achse: https://github.com/FREILab/Lasercutter/wiki/Revision:-Elektronik#kette-x-achse
+- Kette Y-Achse: https://github.com/FREILab/Lasercutter/wiki/Revision:-Elektronik#kette-y-achse
+- Weitere Geraete: https://github.com/FREILab/Lasercutter/wiki/Revision:-Elektronik#weitere-geraete-kurz
+- Schalter: https://github.com/FREILab/Lasercutter/wiki/Revision:-Elektronik#schalter-kurz
