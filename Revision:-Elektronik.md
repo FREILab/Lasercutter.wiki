@@ -32,6 +32,14 @@ die Türschalter werden beibehalten. Es gibt je zwei von NO und zwei NC an der T
 * NC: [MK04-1B90C-500W](https://mou.sr/41oe7V7)
 * passende magnete: [876-2500000004](https://mou.sr/47XAVyF)
 
+## Steuerung / Peripherie (RP2350-ETH-8DI-8RO)
+Als Peripherie-Controller wird ein **RP2350-ETH-8DI-8RO** eingesetzt:
+- RP2350-basiert, Ethernet + isoliertes RS485
+- 8 digitale Eingaenge, 8 Relaisausgaenge
+- Liest den RFID-Reader ueber RS485
+- Schaltet alle 8 Status-/Anzeigelampen ueber die Relaisausgaenge
+- Versorgung 24V
+
 ## Laser Control
 Der Ruida Controller empfiehlt für CO2 röhren die analoge steuern statt der PWM Steuerung. Daher wird hier die Steuerung etwas angepasst.
 Es wird auch eine safety loop an dem WP implementiert
@@ -70,7 +78,7 @@ Diese Liste ist der Gesamtbestand aller aktuell bekannten Geraete, gruppiert nac
 | Relais Kompressor | Schaltet Kompressor/Air-Assist |
 | Relais Ventilation | Schaltet Abluftluefter |
 | Water_Flow_Relais | Wasserfreigabe Signalkette |
-| Micro SPS | Steuerlogik fuer Relais/Peripherie |
+| Micro SPS (RP2350-ETH-8DI-8RO) | Peripherie-Controller: RFID via RS485, 8 Relaisausgaenge fuer Lampen |
 | Warnleuchte | Signalisierung Laser aktiv |
 | Laser_Pullup_10k | Pull-Up auf Laser-PSU WP/IN |
 
@@ -85,11 +93,12 @@ Diese Liste ist der Gesamtbestand aller aktuell bekannten Geraete, gruppiert nac
 ### Compartment: HMI PANEL
 | Geraet | Rolle/Kommentar |
 | :--- | :--- |
-| LCD HMI Panel | Bedienpanel am HMI-Port |
+| LCD HMI Panel | Bedienpanel am HMI-Port (Ruida) |
+| LCD RFID Panel | Display des RFID-Moduls, gesteuert vom RFID Reader |
 | Key_Switch | Schluesselschalter |
 | Power_Switch | Ein-/Ausschalter |
 | E-Stop | Not-Halt Taster |
-| RFID Reader | Zugangskontrolle |
+| RFID Reader | Zugangskontrolle; liest Karten und misst Druck via SPI |
 | ESP (Top) | WLAN/IoT Anbindung |
 | Status LED rot | Statusanzeige |
 | Status LED gelb | Statusanzeige |
@@ -141,6 +150,8 @@ Diese Liste ist der Gesamtbestand aller aktuell bekannten Geraete, gruppiert nac
 | Geraet | Rolle/Kommentar |
 | :--- | :--- |
 | Filterturm | Externe Einheit mit Kompressor und Ventilation; geschaltet ueber Relais Kompressor und Relais Ventilation |
+| Drucksensor 1 | Druckmessung via SPI am RFID-Modul |
+| Drucksensor 2 | Druckmessung via SPI am RFID-Modul |
 | Air-Assist Pfad (Quelle/Ventil/Duese) | Im Wiring nur als Pfad, Details offen |
 | Abluftpfad (Kanal/Luefter/Ausgang) | Im Wiring nur als Pfad, Details offen |
 | Laserroehre | Quelle des optischen Pfads |
@@ -171,7 +182,10 @@ Ruida (CN4) <- Endschalter_Y
 ```
 Ruida (HMI) -> LCD HMI Panel
 
-RFID Reader --(RS485)--> Micro SPS -> Status LED rot/gelb/gruen/blau (HMI)
+RFID Reader --(RS485)--> RP2350 -> Status LED rot/gelb/gruen/blau (HMI)
+RFID Reader -> LCD RFID Panel
+RFID Reader --(SPI)--> Drucksensor 1
+RFID Reader --(SPI)--> Drucksensor 2
                                     -> Anzeige LED rot/gelb/gruen/blau (extern)
 ```
 
@@ -181,7 +195,7 @@ Supply_1 -> Key_Switch -> Flow_Relais -> Power_Switch -> Laser_Switch -> Laser P
                                                                        -> Warnleuchte
 Supply_2 -> LV_Relais -> Netzteil 48V
                        -> Netzteil 24V -> Ruida
-                                       -> Micro SPS
+                                       -> RP2350
 ```
 
 ### Laser-Steuerung
@@ -406,7 +420,7 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Geraet: Micro SPS
+#### Geraet: Micro SPS (RP2350-ETH-8DI-8RO)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | Versorgung + | Netzteil 24V: [24V] |
@@ -527,8 +541,23 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 | :--- | :--- |
 | VCC | /TBD/ |
 | GND | /TBD/ |
-| RS485 A | Micro SPS: [RS485 A] |
-| RS485 B | Micro SPS: [RS485 B] |
+| RS485 A | RP2350: [RS485 A] |
+| RS485 B | RP2350: [RS485 B] |
+| Display | LCD RFID Panel: [Eingang] |
+| SPI MOSI | Drucksensor 1: [MOSI], Drucksensor 2: [MOSI] |
+| SPI MISO | Drucksensor 1: [MISO], Drucksensor 2: [MISO] |
+| SPI SCK | Drucksensor 1: [SCK], Drucksensor 2: [SCK] |
+| SPI CS1 | Drucksensor 1: [CS] |
+| SPI CS2 | Drucksensor 2: [CS] |
+
+---
+
+#### Geraet: LCD RFID Panel
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| Eingang | RFID Reader: [Display] |
+| VCC | /TBD/ |
+| GND | /TBD/ |
 
 ---
 
@@ -544,10 +573,10 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 #### Geraet: Status LEDs (HMI)
 | Geraet | Anschluss + | Anschluss - | Verbunden mit |
 | :--- | :--- | :--- | :--- |
-| Status LED rot | A | K | Micro SPS: [Ausgang 1], K -> /TBD/ GND |
-| Status LED gelb | A | K | Micro SPS: [Ausgang 2], K -> /TBD/ GND |
-| Status LED gruen | A | K | Micro SPS: [Ausgang 3], K -> /TBD/ GND |
-| Status LED blau | A | K | Micro SPS: [Ausgang 4], K -> /TBD/ GND |
+| Status LED rot | A | K | RP2350: [Ausgang 1], K -> /TBD/ GND |
+| Status LED gelb | A | K | RP2350: [Ausgang 2], K -> /TBD/ GND |
+| Status LED gruen | A | K | RP2350: [Ausgang 3], K -> /TBD/ GND |
+| Status LED blau | A | K | RP2350: [Ausgang 4], K -> /TBD/ GND |
 
 ---
 
@@ -556,10 +585,10 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 #### Geraet: Anzeige LEDs (extern)
 | Geraet | Anschluss + | Anschluss - | Verbunden mit |
 | :--- | :--- | :--- | :--- |
-| Anzeige LED rot | A | K | Micro SPS: [Ausgang 5], K -> /TBD/ GND |
-| Anzeige LED gelb | A | K | Micro SPS: [Ausgang 6], K -> /TBD/ GND |
-| Anzeige LED gruen | A | K | Micro SPS: [Ausgang 7], K -> /TBD/ GND |
-| Anzeige LED blau | A | K | Micro SPS: [Ausgang 8], K -> /TBD/ GND |
+| Anzeige LED rot | A | K | RP2350: [Ausgang 5], K -> /TBD/ GND |
+| Anzeige LED gelb | A | K | RP2350: [Ausgang 6], K -> /TBD/ GND |
+| Anzeige LED gruen | A | K | RP2350: [Ausgang 7], K -> /TBD/ GND |
+| Anzeige LED blau | A | K | RP2350: [Ausgang 8], K -> /TBD/ GND |
 
 ---
 
@@ -678,6 +707,30 @@ Arbeitsraum -> Abluftleitung -> /TBD/ Luefter -> Abluftausgang
 | Kompressor N | Relais Kompressor: [NO2] |
 | Ventilation L | Relais Ventilation: [NO1] |
 | Ventilation N | Relais Ventilation: [NO2] |
+
+---
+
+#### Geraet: Drucksensor 1
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| VCC | /TBD/ |
+| GND | /TBD/ |
+| MOSI | RFID Reader: [SPI MOSI] |
+| MISO | RFID Reader: [SPI MISO] |
+| SCK | RFID Reader: [SPI SCK] |
+| CS | RFID Reader: [SPI CS1] |
+
+---
+
+#### Geraet: Drucksensor 2
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| VCC | /TBD/ |
+| GND | /TBD/ |
+| MOSI | RFID Reader: [SPI MOSI] |
+| MISO | RFID Reader: [SPI MISO] |
+| SCK | RFID Reader: [SPI SCK] |
+| CS | RFID Reader: [SPI CS2] |
 
 #### Optischer Pfad
 Laserroehre -> Spiegel 1 -> Spiegel 2 -> Spiegel 3 -> Linse -> Werkstueck
