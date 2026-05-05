@@ -151,6 +151,64 @@ Diese Liste ist der Gesamtbestand aller aktuell bekannten Geraete, gruppiert nac
 
 ---
 
+## Signalketten
+
+Atomare Ketten von Quelle bis Last, nach Funktion gruppiert.
+
+### Bewegungsachsen
+```
+Supply_2 -> LV_Relais -> Netzteil 48V -> DM860T_X -> Stepper_X
+Supply_2 -> LV_Relais -> Netzteil 48V -> DM860T_Y -> Stepper_Y
+
+Ruida (AXISX) -> DM860T_X -> Stepper_X
+Ruida (AXISY) -> DM860T_Y -> Stepper_Y
+
+Ruida (CN4) <- Endschalter_X
+Ruida (CN4) <- Endschalter_Y
+```
+
+### Bedienpanel / HMI
+```
+Ruida (HMI) -> LCD HMI Panel
+
+RFID Reader --(RS485)--> Micro SPS -> Status LED rot/gelb/gruen/blau (HMI)
+                                    -> Anzeige LED rot/gelb/gruen/blau (extern)
+```
+
+### Einspeisung und Freigabe
+```
+Supply_1 -> Key_Switch -> Flow_Relais -> Power_Switch -> Laser_Switch -> Laser PSU
+                                                                       -> Warnleuchte
+Supply_2 -> LV_Relais -> Netzteil 48V
+                       -> Netzteil 24V -> Ruida
+                                       -> Micro SPS
+```
+
+### Laser-Steuerung
+```
+Ruida (CN5-L-ON1)  -> Laser PSU (TL)
+Ruida (CN5-L-AN1)  -> Laser PSU (IN)
+Ruida (CN5-WP1)    <- Water_Flow_Relais (NC2)
+```
+
+### Safety – WP-Kette (Laser PSU)
+```
+Laser PSU (WP) -> DOOR1 (NO) -> DOOR2 (NO) -> Water_Flow_Relais (COM1/NO1) -> Chiller_Alarm (COM/NC) -> Laser PSU (GND)
+```
+
+### Safety – DRPROC-Kette (Ruida)
+```
+Ruida (CN2-DRPROC) -> E-Stop (NC) -> DOOR3 (NC) -> DOOR4 (NC) -> Ruida (CN2-GND)
+```
+
+### Luft und Filterturm
+```
+Supply_2 -> Relais Kompressor  -> Filterturm (Kompressor L/N)
+Supply_2 -> Relais Ventilation -> Filterturm (Ventilation L/N)
+```
+
+---
+
 ## Redesign-Verbindungen (nach Geraeten)
 Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
