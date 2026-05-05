@@ -41,7 +41,7 @@ Es wird auch eine safety loop an dem WP implementiert
 | NC5-1 | GND | GND | Masse-Schiene | Gemeinsame Masse für alle Komponenten |
 | NC5-2 | L-ON1 | TL | - | Laser-Aktivierung |
 | NC5-3 | LPWM1 | - | - | PWM-Signal (optional) |
-| NC5-4 | WP1 | - | Türschalter / Deckel | Ruida überwacht Gehäuse-Sicherheit |
+| NC5-4 | WP1 | - | Türschalter / Deckel | Ruida: [überwacht Gehäuse-Sicherheit] |
 | NC5-5 | L-AN1 | IN | - | Analoge Leistung (0-5V) |
 | &nbsp; | &nbsp; | WP | Wasserkühlung / Chiller | PSU überwacht direkt den Durchfluss |
 | &nbsp; | &nbsp; | TH | - | unbenutzt |
@@ -140,6 +140,7 @@ Diese Liste ist der Gesamtbestand aller aktuell bekannten Geraete, gruppiert nac
 ### Compartment: Luft und Optik
 | Geraet | Rolle/Kommentar |
 | :--- | :--- |
+| Filterturm | Externe Einheit mit Kompressor und Ventilation; geschaltet ueber Relais Kompressor und Relais Ventilation |
 | Air-Assist Pfad (Quelle/Ventil/Duese) | Im Wiring nur als Pfad, Details offen |
 | Abluftpfad (Kanal/Luefter/Ausgang) | Im Wiring nur als Pfad, Details offen |
 | Laserroehre | Quelle des optischen Pfads |
@@ -151,135 +152,485 @@ Diese Liste ist der Gesamtbestand aller aktuell bekannten Geraete, gruppiert nac
 ---
 
 ## Redesign-Verbindungen (nach Geraeten)
-Diese Uebersicht ist bewusst einfach aufgebaut: pro Geraet eine Anschlussliste.
+Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
-### Kette X-Achse
-Ruida -> Schrittmotor Treiber X -> Schrittmotor X
+---
 
-#### Geraet: Ruida RDC644G/S (relevant fuer X)
-| Anschluss am Ruida | Verbunden mit | Funktion |
+### Schaltschrank – Steuerung
+
+#### Geraet: Ruida RDC644G/S
+
+**CN1 – Allgemeine Ausgaenge**
+| Pin | Signal | Verbunden mit |
 | :--- | :--- | :--- |
-| AXISX Pin 1 (DIR_X) | DM860T_X DIR- | Richtung X |
-| AXISX Pin 2 (PUL_X) | DM860T_X PUL- | Step/Puls X |
-| AXISX Pin 3 (+5V_X) | DM860T_X PUL+ und DIR+ | Signal-Common X |
+| CN1-1 | GND | Netzteil 24V: [0V] |
+| CN1-2 | OUT2 | /TBD/ |
+| CN1-3 | OUT1 | /TBD/ |
+| CN1-4 | STATUS | /TBD/ |
+| CN1-5 | WIND | /TBD/ |
+| CN1-6 | +24V | Netzteil 24V: [24V] |
 
-#### Geraet: Schrittmotor Treiber X (DM860T_X)
-| Anschluss am Treiber | Verbunden mit | Hinweis |
+**CN2 – Allgemeine Eingaenge**
+| Pin | Signal | Verbunden mit |
 | :--- | :--- | :--- |
-| 48V (AC1) | Netzteil 48V (+48V) | Versorgung Plus |
-| GND (AC2) | Netzteil 48V (0V) | Versorgung Minus |
-| STEP- (PUL-) | Ruida AXISX Pin 2 (PUL_X) | Schritt-Signal |
-| STEP+ (PUL+) | Ruida AXISX Pin 3 (+5V_X) | Common fuer STEP |
-| DIR- | Ruida AXISX Pin 1 (DIR_X) | Richtungs-Signal |
-| DIR+ | Ruida AXISX Pin 3 (+5V_X) | Common fuer DIR |
-| A+ | Motor X A+ | Motorphase |
-| A- | Motor X A- | Motorphase |
-| B+ | Motor X B+ | Motorphase |
-| B- | Motor X B- | Motorphase |
-| ENA+/ENA- | nicht belegt | optional |
-| BRK/ALM | nicht belegt | unbenutzt |
+| CN2-1 | GND | DOOR4: [NC], WP_10k: [B] |
+| CN2-2 | FOOTSW | /TBD/ |
+| CN2-3 | DRPROC | E_Stop: [COM1] |
+| CN2-4 | SHOT | /TBD/ |
+| CN2-5 | IN1 | /TBD/ |
+| CN2-6 | +24V | /TBD/ |
 
-#### Geraet: Schrittmotor X
-| Anschluss am Motor | Verbunden mit |
+**CN3 – Limits U/Z**
+| Pin | Signal | Verbunden mit |
+| :--- | :--- | :--- |
+| CN3-1 | GND | /TBD/ |
+| CN3-2 | LMTU- | /TBD/ |
+| CN3-3 | LMTU+ | /TBD/ |
+| CN3-4 | LMTZ- | /TBD/ |
+| CN3-5 | LMTZ+ | /TBD/ |
+| CN3-6 | +5V | /TBD/ |
+
+**CN4 – Limits X/Y**
+| Pin | Signal | Verbunden mit |
+| :--- | :--- | :--- |
+| CN4-1 | GND | Endschalter_X: [COM], Endschalter_Y: [COM] |
+| CN4-2 | LMTY- | Endschalter_Y: [NO] |
+| CN4-3 | LMTY+ | /TBD/ |
+| CN4-4 | LMTX- | Endschalter_X: [NO] |
+| CN4-5 | LMTX+ | /TBD/ |
+| CN4-6 | +5V | /TBD/ |
+
+**CN5 – Laser 1**
+| Pin | Signal | Verbunden mit |
+| :--- | :--- | :--- |
+| CN5-1 | GND | Laser PSU: [GND] |
+| CN5-2 | L-ON1 | Laser PSU: [TL] |
+| CN5-3 | LPWM1 | nicht belegt (optional) |
+| CN5-4 | WP1 | Water_Flow_Relais: [NC2], WP_10k: [A] |
+| CN5-5 | L-AN1 | Laser PSU: [IN] |
+
+**CN6 – Laser 2 (unbenutzt)**
+| Pin | Signal | Verbunden mit |
+| :--- | :--- | :--- |
+| CN6-1..5 | alle | /TBD/ |
+
+**Achsausgaenge**
+| Anschluss | Verbunden mit |
 | :--- | :--- |
-| A+ | DM860T_X A+ |
-| A- | DM860T_X A- |
-| B+ | DM860T_X B+ |
-| B- | DM860T_X B- |
+| AXISX Pin 1 (DIR_X) | DM860T_X: [DIR-] |
+| AXISX Pin 2 (PUL_X) | DM860T_X: [PUL-] |
+| AXISX Pin 3 (+5V_X) | DM860T_X: [PUL+], [DIR+] |
+| AXISY Pin 1 (DIR_Y) | DM860T_Y: [DIR-] |
+| AXISY Pin 2 (PUL_Y) | DM860T_Y: [PUL-] |
+| AXISY Pin 3 (+5V_Y) | DM860T_Y: [PUL+], [DIR+] |
+| AXISZ alle | /TBD/ |
+| AXISU alle | /TBD/ |
+| HMI | LCD HMI Panel |
 
-### Kette Y-Achse
-Ruida -> Schrittmotor Treiber Y -> Schrittmotor Y
+---
 
-#### Geraet: Ruida RDC644G/S (relevant fuer Y)
-| Anschluss am Ruida | Verbunden mit | Funktion |
-| :--- | :--- | :--- |
-| AXISY Pin 1 (DIR_Y) | DM860T_Y DIR- | Richtung Y |
-| AXISY Pin 2 (PUL_Y) | DM860T_Y PUL- | Step/Puls Y |
-| AXISY Pin 3 (+5V_Y) | DM860T_Y PUL+ und DIR+ | Signal-Common Y |
-
-#### Geraet: Schrittmotor Treiber Y (DM860T_Y)
-| Anschluss am Treiber | Verbunden mit | Hinweis |
-| :--- | :--- | :--- |
-| 48V (AC1) | Netzteil 48V (+48V) | Versorgung Plus |
-| GND (AC2) | Netzteil 48V (0V) | Versorgung Minus |
-| STEP- (PUL-) | Ruida AXISY Pin 2 (PUL_Y) | Schritt-Signal |
-| STEP+ (PUL+) | Ruida AXISY Pin 3 (+5V_Y) | Common fuer STEP |
-| DIR- | Ruida AXISY Pin 1 (DIR_Y) | Richtungs-Signal |
-| DIR+ | Ruida AXISY Pin 3 (+5V_Y) | Common fuer DIR |
-| A+ | Motor Y A+ | Motorphase |
-| A- | Motor Y A- | Motorphase |
-| B+ | Motor Y B+ | Motorphase |
-| B- | Motor Y B- | Motorphase |
-| ENA+/ENA- | nicht belegt | optional |
-| BRK/ALM | nicht belegt | unbenutzt |
-
-#### Geraet: Schrittmotor Y
-| Anschluss am Motor | Verbunden mit |
+#### Geraet: WP_10k Pull-Down (10k Widerstand)
+| Anschluss | Verbunden mit |
 | :--- | :--- |
-| A+ | DM860T_Y A+ |
-| A- | DM860T_Y A- |
-| B+ | DM860T_Y B+ |
-| B- | DM860T_Y B- |
+| A | Ruida: [CN5-4 (WP1)] |
+| B | Ruida: [CN2-1 (GND)] |
 
-### Weitere Geraete (kurz)
+---
+
+### Schaltschrank – Leistung und Versorgung
 
 #### Geraet: Netzteil 48V
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| +48V | DM860T_X AC1, DM860T_Y AC1 |
-| 0V | DM860T_X AC2, DM860T_Y AC2 |
+| L | LV_Relais: [NO1] |
+| N | LV_Relais: [NO2] |
+| PE | /TBD/ |
+| +48V | DM860T_X: [AC1], DM860T_Y: [AC1] |
+| 0V | DM860T_X: [AC2], DM860T_Y: [AC2] |
+
+---
 
 #### Geraet: Netzteil 24V
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| 24V | Ruida CN1 Pin 6 (+24V), Water_Flow_Relais COM2 |
-| 0V | Ruida CN1 Pin 1 (GND) |
+| L | LV_Relais: [NO1] |
+| N | LV_Relais: [NO2] |
+| PE | /TBD/ |
+| 24V | Ruida: [CN1-6], Water_Flow_Relais: [COM2] |
+| 0V | Ruida: [CN1-1 (GND)] |
+
+---
 
 #### Geraet: Laser PSU
-| Anschluss | Verbunden mit | Hinweis |
-| :--- | :--- | :--- |
-| GND | Ruida CN5 Pin 1 (GND) | Masse |
-| TL | Ruida CN5 Pin 2 (L-ON1) | Laser Fire |
-| IN | Ruida CN5 Pin 5 (L-AN1) | Analogsteuerung |
-| WP | Safety-Kette (DOOR1 -> DOOR2 -> Water_Flow_Relais -> Chiller_Alarm -> GND) | Schutzkreis |
-| TH | nicht belegt | unbenutzt |
-
-### Schalter (kurz)
-
-#### Geraet: Endschalter X
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| COM | Ruida CN4 Pin 1 (GND) |
-| NO | Ruida CN4 Pin 4 (LMTX-) |
+| L (AC1) | Laser_Switch: [NO1] |
+| N (AC2) | Laser_Switch: [NO2] |
+| PE | /TBD/ |
+| GND | Ruida: [CN5-1], Chiller_Alarm: [NC] |
+| TL | Ruida: [CN5-2 (L-ON1)] |
+| IN | Ruida: [CN5-5 (L-AN1)], Laser_Pullup_10k: [B] |
+| WP | DOOR1: [COM], Laser_Pullup_10k: [A] |
+| 5V | Laser_Pullup_10k: [B] |
+| TH | nicht belegt |
 
-#### Geraet: Endschalter Y
+---
+
+#### Geraet: LV_Relais
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| COM | Ruida CN4 Pin 1 (GND) |
-| NO | Ruida CN4 Pin 2 (LMTY-) |
+| COM1 | Versorgung Phase 2: [L2] |
+| NO1 | Netzteil 48V: [L], Netzteil 24V: [L] |
+| COM2 | Versorgung Phase 2: [N2] |
+| NO2 | Netzteil 48V: [N], Netzteil 24V: [N] |
+| COIL1 | /TBD/ |
+| COIL2 | /TBD/ |
 
-#### Geraet: E-Stop / Tuerkette
+---
+
+#### Geraet: Flow_Relais (Durchfluss Relais)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| Ruida CN2 Pin 3 (DRPROC) | E_Stop COM1 |
-| E_Stop NC1 | DOOR3 COM |
-| DOOR3 NC | DOOR4 COM |
-| DOOR4 NC | Ruida CN2 Pin 1 (GND) |
+| COM1 | Key_Switch: [OUT1] |
+| NO1 | Power_Switch: [IN] |
+| COM2 | Key_Switch: [OUT2] |
+| NO2 | Power_Switch: [N_IN] |
+| COIL1 | /TBD/ |
+| COIL2 | /TBD/ |
 
-### Luft und Optik (Kurzform)
+---
 
-#### Luftpfad
-Kompressor/Zufuhr -> Air-Assist Ventil/Regelung -> Duese
+#### Geraet: Laser_Switch
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| COM1 | Power_Switch: [OUT] |
+| COM2 | Power_Switch: [N_OUT] |
+| NO1 | Warnleuchte: [AC1], Laser PSU: [AC1] |
+| NO2 | Warnleuchte: [AC2], Laser PSU: [AC2] |
+
+---
+
+#### Geraet: Relais Kompressor
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| COM1 | Versorgung Phase 2: [L2] |
+| NO1 | Filterturm: [Kompressor L] |
+| COM2 | Versorgung Phase 2: [N2] |
+| NO2 | Filterturm: [Kompressor N] |
+| COIL1 | /TBD/ |
+| COIL2 | /TBD/ |
+
+---
+
+#### Geraet: Relais Ventilation
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| COM1 | Versorgung Phase 2: [L2] |
+| NO1 | Filterturm: [Ventilation L] |
+| COM2 | Versorgung Phase 2: [N2] |
+| NO2 | Filterturm: [Ventilation N] |
+| COIL1 | /TBD/ |
+| COIL2 | /TBD/ |
+
+---
+
+#### Geraet: Water_Flow_Relais
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| COM1 | DOOR2: [NO] |
+| NO1 | Chiller_Alarm: [COM] |
+| NC1 | /TBD/ |
+| COM2 | Netzteil 24V: [24V] |
+| NO2 | /TBD/ |
+| NC2 | Ruida: [CN5-4 (WP1)] |
+| COIL1 | /TBD/ |
+| COIL2 | /TBD/ |
+
+---
+
+#### Geraet: Micro SPS
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| Versorgung + | Netzteil 24V: [24V] |
+| Versorgung - | Netzteil 24V: [0V] |
+| RS485 A | RFID Reader: [RS485 A] |
+| RS485 B | RFID Reader: [RS485 B] |
+| Ausgang 1 (LED rot HMI) | Status LED rot: [A] |
+| Ausgang 2 (LED gelb HMI) | Status LED gelb: [A] |
+| Ausgang 3 (LED gruen HMI) | Status LED gruen: [A] |
+| Ausgang 4 (LED blau HMI) | Status LED blau: [A] |
+| Ausgang 5 (LED rot extern) | Anzeige LED rot: [A] |
+| Ausgang 6 (LED gelb extern) | Anzeige LED gelb: [A] |
+| Ausgang 7 (LED gruen extern) | Anzeige LED gruen: [A] |
+| Ausgang 8 (LED blau extern) | Anzeige LED blau: [A] |
+| weitere Eingaenge | /TBD/ |
+
+---
+
+#### Geraet: Warnleuchte
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| AC1 | Laser_Switch: [NO1] |
+| AC2 | Laser_Switch: [NO2] |
+
+---
+
+#### Geraet: Laser_Pullup_10k (10k Widerstand)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| A | Laser PSU: [WP] |
+| B | Laser PSU: [5V], Laser PSU: [IN] |
+
+---
+
+### Schaltschrank – Motorantriebe
+
+#### Geraet: Schrittmotor Treiber X (DM860T_X)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| AC1 (48V) | Netzteil 48V: [+48V] |
+| AC2 (0V) | Netzteil 48V: [0V] |
+| PUL+ | Ruida: [AXISX Pin 3 (+5V_X)] |
+| PUL- | Ruida: [AXISX Pin 2 (PUL_X)] |
+| DIR+ | Ruida: [AXISX Pin 3 (+5V_X)] |
+| DIR- | Ruida: [AXISX Pin 1 (DIR_X)] |
+| ENA+ | nicht belegt |
+| ENA- | nicht belegt |
+| A+ | Stepper_X: [A+] |
+| A- | Stepper_X: [A-] |
+| B+ | Stepper_X: [B+] |
+| B- | Stepper_X: [B-] |
+| BRK+/BRK- | nicht belegt |
+| ALM+/ALM- | nicht belegt |
+
+---
+
+#### Geraet: Schrittmotor Treiber Y (DM860T_Y)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| AC1 (48V) | Netzteil 48V: [+48V] |
+| AC2 (0V) | Netzteil 48V: [0V] |
+| PUL+ | Ruida: [AXISY Pin 3 (+5V_Y)] |
+| PUL- | Ruida: [AXISY Pin 2 (PUL_Y)] |
+| DIR+ | Ruida: [AXISY Pin 3 (+5V_Y)] |
+| DIR- | Ruida: [AXISY Pin 1 (DIR_Y)] |
+| ENA+ | nicht belegt |
+| ENA- | nicht belegt |
+| A+ | Stepper_Y: [A+] |
+| A- | Stepper_Y: [A-] |
+| B+ | Stepper_Y: [B+] |
+| B- | Stepper_Y: [B-] |
+| BRK+/BRK- | nicht belegt |
+| ALM+/ALM- | nicht belegt |
+
+---
+
+### HMI Panel
+
+#### Geraet: LCD HMI Panel
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| HMI | Ruida: [HMI-Port] |
+
+---
+
+#### Geraet: Key_Switch (Schluesselschalter)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| IN1 | Versorgung Phase 1: [L1] |
+| IN2 | Versorgung Phase 1: [N1] |
+| OUT1 | Flow_Relais: [COM1] |
+| OUT2 | Flow_Relais: [COM2] |
+
+---
+
+#### Geraet: Power_Switch (Ein-/Ausschalter)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| IN | Flow_Relais: [NO1] |
+| N_IN | Flow_Relais: [NO2] |
+| OUT | Laser_Switch: [COM1] |
+| N_OUT | Laser_Switch: [COM2] |
+
+---
+
+#### Geraet: E-Stop (Not-Halt)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| COM1 | Ruida: [CN2-3 (DRPROC)] |
+| NC1 | DOOR3: [COM] |
+| COM2 | /TBD/ |
+| NC2 | /TBD/ |
+
+---
+
+#### Geraet: RFID Reader
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| VCC | /TBD/ |
+| GND | /TBD/ |
+| RS485 A | Micro SPS: [RS485 A] |
+| RS485 B | Micro SPS: [RS485 B] |
+
+---
+
+#### Geraet: ESP (Top)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| VCC | /TBD/ |
+| GND | /TBD/ |
+| I/O | /TBD/ |
+
+---
+
+#### Geraet: Status LEDs (HMI)
+| Geraet | Anschluss + | Anschluss - | Verbunden mit |
+| :--- | :--- | :--- | :--- |
+| Status LED rot | A | K | Micro SPS: [Ausgang 1], K -> /TBD/ GND |
+| Status LED gelb | A | K | Micro SPS: [Ausgang 2], K -> /TBD/ GND |
+| Status LED gruen | A | K | Micro SPS: [Ausgang 3], K -> /TBD/ GND |
+| Status LED blau | A | K | Micro SPS: [Ausgang 4], K -> /TBD/ GND |
+
+---
+
+### Externe Anzeige
+
+#### Geraet: Anzeige LEDs (extern)
+| Geraet | Anschluss + | Anschluss - | Verbunden mit |
+| :--- | :--- | :--- | :--- |
+| Anzeige LED rot | A | K | Micro SPS: [Ausgang 5], K -> /TBD/ GND |
+| Anzeige LED gelb | A | K | Micro SPS: [Ausgang 6], K -> /TBD/ GND |
+| Anzeige LED gruen | A | K | Micro SPS: [Ausgang 7], K -> /TBD/ GND |
+| Anzeige LED blau | A | K | Micro SPS: [Ausgang 8], K -> /TBD/ GND |
+
+---
+
+### Maschine – Bewegungsachsen
+
+#### Geraet: Schrittmotor X (ST4118M1206-A / geplant ST4118L3004-A)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| A+ | DM860T_X: [A+] |
+| A- | DM860T_X: [A-] |
+| B+ | DM860T_X: [B+] |
+| B- | DM860T_X: [B-] |
+
+---
+
+#### Geraet: Schrittmotor Y (PKP266D28A2)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| A+ | DM860T_Y: [A+] |
+| A- | DM860T_Y: [A-] |
+| B+ | DM860T_Y: [B+] |
+| B- | DM860T_Y: [B-] |
+
+---
+
+#### Geraet: Endschalter X (NO)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| COM | Ruida: [CN4-1 (GND)] |
+| NO | Ruida: [CN4-4 (LMTX-)] |
+
+---
+
+#### Geraet: Endschalter Y (NO)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| COM | Ruida: [CN4-1 (GND)] |
+| NO | Ruida: [CN4-2 (LMTY-)] |
+
+---
+
+### Maschine – Safety und Interlocks
+
+#### Geraet: DOOR1 (NO – WP-Kette)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| COM | Laser PSU: [WP] |
+| NO | DOOR2: [COM] |
+
+---
+
+#### Geraet: DOOR2 (NO – WP-Kette)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| COM | DOOR1: [NO] |
+| NO | Water_Flow_Relais: [COM1] |
+
+---
+
+#### Geraet: DOOR3 (NC – DRPROC-Kette)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| COM | E_Stop: [NC1] |
+| NC | DOOR4: [COM] |
+
+---
+
+#### Geraet: DOOR4 (NC – DRPROC-Kette)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| COM | DOOR3: [NC] |
+| NC | Ruida: [CN2-1 (GND)] |
+
+---
+
+#### Geraet: Chiller_Alarm Eingang
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| COM | Water_Flow_Relais: [NO1] |
+| NC | Laser PSU: [GND] |
+
+---
+
+### Infrastruktur und Einspeisung
+
+#### Geraet: Versorgung Phase 1 (Supply_1)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| L1 | Key_Switch: [IN1] |
+| N1 | Key_Switch: [IN2] |
+| PE1 | /TBD/ |
+
+---
+
+#### Geraet: Versorgung Phase 2 (Supply_2)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| L2 | LV_Relais: [COM1] |
+| N2 | LV_Relais: [COM2] |
+| PE2 | /TBD/ |
+
+---
+
+### Luft und Optik
+
+#### Luftpfad (Air-Assist)
+Kompressor/Zufuhr -> /TBD/ Ventil/Regelung -> Duese am Laserkopf
 
 #### Abluftpfad
-Arbeitsraum -> Abluftleitung -> Luefter -> Abluftausgang
+Arbeitsraum -> Abluftleitung -> /TBD/ Luefter -> Abluftausgang
+
+#### Geraet: Filterturm
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| Kompressor L | Relais Kompressor: [NO1] |
+| Kompressor N | Relais Kompressor: [NO2] |
+| Ventilation L | Relais Ventilation: [NO1] |
+| Ventilation N | Relais Ventilation: [NO2] |
 
 #### Optischer Pfad
 Laserroehre -> Spiegel 1 -> Spiegel 2 -> Spiegel 3 -> Linse -> Werkstueck
 
+---
+
 ### Offene Punkte
-- Laser_Switch als eigener Block im d2 nachtragen
-- PE-Fuehrung vollstaendig dokumentieren
-- Luftkomponenten (Ventiltyp, Leitungswege, Luefterdaten) konkretisieren
+- PE-Fuehrung aller Geraete vollstaendig dokumentieren
+- LV_Relais und Flow_Relais Spulenversorgung klaeren
+- LED Kathoden: gemeinsame GND-Leitung oder Einzelwiderstaende klaeren
+- ESP Pinout nachtragen
+- Luftkomponenten (Ventiltyp, Schlauchdimensionen, Luefterdaten) konkretisieren
 - WP1 Fail-Safe Logik mit Ruida-Parametern final pruefen
 
