@@ -1,6 +1,9 @@
-Hier wird die Änderung der Elektronik des Laser Cutters dokumentiert
+Hier wird die Aenderung der Elektronik des Laser Cutters dokumentiert.
 
-# Einleitung
+# Zweck
+Diese Seite beschreibt die geplante neue Elektronik des Lasercutters als Arbeitsgrundlage fuer den kompletten Umbau.
+
+# Ausgangslage
 Ausgangslage ist ein modifizierter lasersur:
 
 <a href="https://github.com/user-attachments/assets/09b9b2c6-7833-4617-998c-ad98c0e6500f" target="_blank">
@@ -14,7 +17,7 @@ Als Ausgangspunkt kann ein typisches Schaltbild des neuen Controllers Ruida 6442
   <img src="https://github.com/user-attachments/assets/2b3853b1-c2e9-47e8-8a52-639d8fde68d8" width="800" alt="Ruida_example">
 </a>
 
-# Änderungen:
+## Aenderungen
 ## X-Schrittmotor + Treiber + Versorgungsspannung
 Für eine deutlich schnelle Gravier Operation brauchen wir ein spürbares Upgrade der X-Achsen Kinematik.
 Wir bleiben bei der open loop, gehen aber auf eine höhere Spannung (48V), mehr Strom (3A) und geringere Induktivität:
@@ -55,7 +58,13 @@ Es wird auch eine safety loop an dem WP implementiert
 | &nbsp; | &nbsp; | TH | - | unbenutzt |
 | &nbsp; | &nbsp; | 5V | - | Hilfsspannung |
 
-## Geraeteliste nach Compartments
+## Komponenten / Systemuebersicht
+
+### Geraeteliste nach Compartments
+
+Empfohlene Schnellreferenzen:
+
+- [I/O-Matrix](I-O-Matrix.md)
 Diese Liste ist der Gesamtbestand aller aktuell bekannten Geraete, gruppiert nach Einbauort/Funktionsbereich.
 
 ### Compartment-Gruppe: Schaltschrank
@@ -162,7 +171,9 @@ Diese Liste ist der Gesamtbestand aller aktuell bekannten Geraete, gruppiert nac
 
 ---
 
-## Signalketten
+## Anschluesse und Verdrahtung
+
+### Signalketten
 
 Atomare Ketten von Quelle bis Last, nach Funktion gruppiert.
 
@@ -223,7 +234,7 @@ Supply_2 -> Relais Ventilation -> Filterturm (Ventilation L/N)
 
 ---
 
-## Redesign-Verbindungen (nach Geraeten)
+### Redesign-Verbindungen (nach Geraeten)
 Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
@@ -744,4 +755,12 @@ Laserroehre -> Spiegel 1 -> Spiegel 2 -> Spiegel 3 -> Linse -> Werkstueck
 - ESP Pinout nachtragen
 - Luftkomponenten (Ventiltyp, Schlauchdimensionen, Luefterdaten) konkretisieren
 - WP1 Fail-Safe Logik mit Ruida-Parametern final pruefen
+
+## Teststatus
+
+- Gesamtverdrahtung: in Arbeit
+- Safety-Kette: in Arbeit
+- Laserfreigabe: offen
+- Achsenverdrahtung: weitgehend beschrieben, Abnahme offen
+- HMI / Peripherie: offene Versorgung und I/O-Zuordnung vorhanden
 
