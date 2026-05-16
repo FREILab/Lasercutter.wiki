@@ -72,7 +72,7 @@ Maschine: {
       RV: "Relais Ventilation\n(Schaltet Abluft)"
       WFR: "Water-Flow-Relais\n(Wasserfluss-Interlock)"
       RCH: "Relais Chiller\n(Schaltet Chiller)"
-      RP2350: "Micro SPS RP2350\n(RFID, Status-LEDs, I/O)"
+      RP2350: "Mini-SPS\n(Relais I/O, RS485 zu ESP Top)"
       LP10k: "Laser Pullup 10k\n(Pull-Up auf WP/IN)"
     }
 
@@ -87,8 +87,9 @@ Maschine: {
       }
       AVENT: "Ventilation\n(230V Ausgang)"
       AKOMP: "Kompressor\n(230V Ausgang)"
-      ASPI: "SPI Interface\n(Drucksensoren Filterturm)"
+      AHMI: "HMI Kabel\n(RS485 + 24V zu ESP Top)"
       AAIRV: "Ventil 24V\n(Steuerausgang Air-Assist Ventil)"
+      AFTS: "Filterturm Sensoren\n(4-20mA o.ä., /TBD/)"
     }
 
     Antriebe: "Motorantriebe" {
@@ -137,9 +138,7 @@ Maschine: {
       style.fill: "#f1f5f9"
       style.stroke: "#94a3b8"
       RFID: "RFID Reader\n(Zugangskontrolle)"
-      ESP: "ESP Top\n(WLAN/IoT-Anbindung)"
-      DS1: "Drucksensor 1\n(Luftdruck Kanal 1)"
-      DS2: "Drucksensor 2\n(Luftdruck Kanal 2)"
+      ESP: "ESP Top\n(RFID, Status-LEDs, RS485 zu SPS)"
     }
   }
 
@@ -217,20 +216,22 @@ Extern: "" {
   LuftFilter: "Luft & Filterturm (extern)" {
     style.fill: "#f0fdf4"
     style.stroke: "#4b5563"
+    grid-columns: 2
     FT: "Filterturm\n(Abluft-Filteranlage)"
     Luefter: "Lüfter\n(Ventilation Abluft)"
     Komp: "Kompressor\n(Air-Assist Druckluft)"
     Ventil: "Ventil\n(Air-Assist, 24V gesteuert)"
     Chiller: "Chiller\n(Wasserkühlung CO2-Röhre)"
+    DS1: "Drucksensor 1\n(Filterturm Kanal 1, /TBD/ 4-20mA)"
+    DS2: "Drucksensor 2\n(Filterturm Kanal 2, /TBD/ 4-20mA)"
   }
 
-  ExtA: "Externe Anzeige" {
-    grid-columns: 4
+  ExtHMI: "Externes HMI" {
     style.fill: "#fdf4ff"
     style.stroke: "#9333ea"
-    ALrot: "Anzeige LED rot"
-    ALgelb: "Anzeige LED gelb"
-    ALgruen: "Anzeige LED grün"
-    ALblau: "Anzeige LED blau"
+    ExtA: "Signalampel\n(rot / gelb / grün / blau / Hupe)" {
+      style.fill: "#faf5ff"
+      style.stroke: "#c084fc"
+    }
   }
 }

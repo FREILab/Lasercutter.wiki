@@ -1,7 +1,7 @@
 Hier wird die Aenderung der Elektronik des Laser Cutters dokumentiert.
 
 # Zweck
-Diese Seite beschreibt die geplante neue Elektronik des Lasercutters als Arbeitsgrundlage fuer den kompletten Umbau.
+Diese Seite beschreibt die geplante neue Elektronik des Lasercutters als Arbeitsgrundlage für den kompletten Umbau.
 
 # Ausgangslage
 Ausgangslage ist ein modifizierter lasersur:
@@ -13,11 +13,12 @@ Ausgangslage ist ein modifizierter lasersur:
 Es wird im wesentlichen fast die ganze elektronik getauscht. Daher sollte als aller erstes ein sauberes Schaltbild von der neuen laser elektronik erstellt werden.
 
 Als Ausgangspunkt kann ein typisches Schaltbild des neuen Controllers Ruida 6442 verwendet werden:
+
 <a href="https://github.com/user-attachments/assets/2b3853b1-c2e9-47e8-8a52-639d8fde68d8" target="_blank">
   <img src="https://github.com/user-attachments/assets/2b3853b1-c2e9-47e8-8a52-639d8fde68d8" width="800" alt="Ruida_example">
 </a>
 
-## Aenderungen
+## Änderungen
 ## X-Schrittmotor + Treiber + Versorgungsspannung
 Für eine deutlich schnelle Gravier Operation brauchen wir ein spürbares Upgrade der X-Achsen Kinematik.
 Wir bleiben bei der open loop, gehen aber auf eine höhere Spannung (48V), mehr Strom (3A) und geringere Induktivität:
@@ -35,13 +36,20 @@ die Türschalter werden beibehalten. Es gibt je zwei von NO und zwei NC an der T
 * NC: [MK04-1B90C-500W](https://mou.sr/41oe7V7)
 * passende magnete: [876-2500000004](https://mou.sr/47XAVyF)
 
-## Steuerung / Peripherie (RP2350-ETH-8DI-8RO)
-Als Peripherie-Controller wird ein **RP2350-ETH-8DI-8RO** eingesetzt:
+## Steuerung / Peripherie (Mini-SPS + ESP Top)
+Als Peripherie-Controller wird eine **Mini-SPS** (RP2350-ETH-8DI-8RO) im Schaltschrank eingesetzt:
 - RP2350-basiert, Ethernet + isoliertes RS485
-- 8 digitale Eingaenge, 8 Relaisausgaenge
-- Liest den RFID-Reader ueber RS485
-- Schaltet alle 8 Status-/Anzeigelampen ueber die Relaisausgaenge
+- 8 digitale Eingänge, 8 Relaisausgänge (Leistungsrelais)
+- Kommuniziert via RS485 mit dem ESP Top im HMI-Panel
 - Versorgung 24V
+
+Im HMI-Panel sitzt ein **ESP Top** (ESP32-basiert) als lokaler Sub-Controller:
+- Liest den RFID-Reader direkt (lokal im HMI-Compartment)
+- Steuert alle Status-LEDs im HMI-Panel
+- Sendet Status und Ereignisse via RS485 an die Mini-SPS im Schaltschrank
+- Kabelverbindung Schaltschrank → HMI: RS485 + 24V + Sicherheitsleitungen (E-Stop etc.)
+
+> **Offener Punkt – API-Migration:** Der ESP Top spricht aktuell noch die Legacy-API des Servers für die Laser-RFID-Zugangsberechtigung. Diese muss auf die **easyVerwaltung-API** umgestellt werden.
 
 ## Laser Control
 Der Ruida Controller empfiehlt für CO2 röhren die analoge steuern statt der PWM Steuerung. Daher wird hier die Steuerung etwas angepasst.
@@ -58,7 +66,7 @@ Es wird auch eine safety loop an dem WP implementiert
 | &nbsp; | &nbsp; | TH | - | unbenutzt |
 | &nbsp; | &nbsp; | 5V | - | Hilfsspannung |
 
-## Komponenten / Systemuebersicht
+## Komponenten / Systemübersicht
 
 ### Systemdiagramm
 
@@ -66,118 +74,159 @@ Es wird auch eine safety loop an dem WP implementiert
 
 <!-- Quelle: system.d2 — mit `d2 system.d2 system.svg` neu rendern -->
 
-### Geraeteliste nach Compartments
+### Geräteliste nach Compartments
 
-Empfohlene Schnellreferenzen:
-
-- [I/O-Matrix](I-O-Matrix.md)
-Diese Liste ist der Gesamtbestand aller aktuell bekannten Geraete, gruppiert nach Einbauort/Funktionsbereich.
-
-### Compartment-Gruppe: Schaltschrank
-
-#### Unterkapitel: Steuerung
-| Geraet | Rolle/Kommentar |
-| :--- | :--- |
-| Ruida RDC644G/S | Hauptcontroller |
-| WP_10k Pull-Down | Signalstabilisierung fuer WP1 |
-
-#### Unterkapitel: Leistung und Versorgung
-| Geraet | Rolle/Kommentar |
-| :--- | :--- |
-| Netzteil 48V (PSU_48V) | Versorgung der Schrittmotor-Treiber |
-| Netzteil 24V (PSU_24V) | Versorgung Ruida/Signalebene |
-| Laser PSU | Versorgung und Ansteuerung der Laserroehre |
-| LV_Relais | Schaltet Versorgungszweige fuer Netzteile |
-| Flow_Relais | Freigabelogik im Einspeisepfad |
-| Laser_Switch | Im Wiring verwendet, als d2-Block noch nachzutragen |
-| Relais Kompressor | Schaltet Kompressor/Air-Assist |
-| Relais Ventilation | Schaltet Abluftluefter |
-| Water_Flow_Relais | Wasserfreigabe Signalkette |
-| Micro SPS (RP2350-ETH-8DI-8RO) | Peripherie-Controller: RFID via RS485, 8 Relaisausgaenge fuer Lampen |
-| Warnleuchte | Signalisierung Laser aktiv |
-| Laser_Pullup_10k | Pull-Up auf Laser-PSU WP/IN |
-
-#### Unterkapitel: Motorantriebe
-| Geraet | Rolle/Kommentar |
-| :--- | :--- |
-| DM860T_X | Schrittmotor-Treiber X-Achse |
-| DM860T_Y | Schrittmotor-Treiber Y-Achse |
+Empfohlene Schnellreferenzen: [I/O-Matrix](I-O-Matrix.md)
 
 ---
 
-### Compartment: HMI PANEL
-| Geraet | Rolle/Kommentar |
+### Maschine
+
+#### Schaltschrank
+
+##### Infrastruktur & Einspeisung
+| Gerät | Rolle/Kommentar |
 | :--- | :--- |
-| LCD HMI Panel | Bedienpanel am HMI-Port (Ruida) |
-| LCD RFID Panel | Display des RFID-Moduls, gesteuert vom RFID Reader |
-| Key_Switch | Schluesselschalter |
-| Power_Switch | Ein-/Ausschalter |
-| E-Stop | Not-Halt Taster |
-| RFID Reader | Zugangskontrolle; liest Karten und misst Druck via SPI |
-| ESP (Top) | WLAN/IoT Anbindung |
-| Status LED rot | Statusanzeige |
-| Status LED gelb | Statusanzeige |
-| Status LED gruen | Statusanzeige |
-| Status LED blau | Statusanzeige |
+| Hauptschalter | Drehgriff, Netzfreischaltung (exponiert, grün) |
+| 230V A | Versorgt Laser PSU, Ruida |
+| 230V B | Versorgt SPS, Kompressor, Chiller |
+
+##### Steuerung
+| Gerät | Rolle/Kommentar |
+| :--- | :--- |
+| Ruida RDC644G/S | Haupt-CNC-Controller |
+| WP 10k Pull-Down | Signalstabilisierung WP1 |
+| Optische Barriere | SPS liest Endstops & Sensoren galvanisch getrennt |
+
+##### Leistung & Versorgung
+| Gerät | Rolle/Kommentar |
+| :--- | :--- |
+| Hauptschütz | Schaltet Hauptlast; gesteuert durch Schlüssel + AN/AUS + E-Stop |
+| PSU 48V | Versorgung Schrittmotor-Treiber |
+| PSU 24V A | Versorgung Ruida |
+| PSU 24V B | Versorgung SPS, HMI Panel |
+| Laser PSU | Versorgung und Ansteuerung der CO2-Röhre |
+| LV-Relais | Schaltet 230V B für Netzteile |
+| Flow-Relais | Freigabe nach Schlüssel |
+| Laser Switch | Schaltet Laser PSU + Warnleuchte |
+| Warnleuchte | Laser aktiv Signal |
+| Relais Kompressor | Schaltet Air-Assist Kompressor |
+| Relais Ventilation | Schaltet Abluftlüfter |
+| Relais Chiller | Schaltet Chiller |
+| Water-Flow-Relais | Wasserfluss-Interlock in WP-Kette |
+| Mini-SPS (RP2350-ETH-8DI-8RO) | Relais I/O, RS485 zu ESP Top |
+| Laser Pullup 10k | Pull-Up auf Laser-PSU WP/IN |
+
+##### Externe Anschlüsse
+| Gerät | Rolle/Kommentar |
+| :--- | :--- |
+| Chiller 230V | 230V Ausgang zum Chiller |
+| Chiller Alarm | Signal-Eingang Chiller-Alarm in WP-Kette |
+| Ventilation 230V | 230V Ausgang zum Lüfter |
+| Kompressor 230V | 230V Ausgang zum Kompressor |
+| Ventil 24V | Steuerausgang Air-Assist Ventil |
+| AFTS | Filterturm Sensor Interface (4-20mA o.ä., /TBD/) |
+
+##### Motorantriebe
+| Gerät | Rolle/Kommentar |
+| :--- | :--- |
+| DM860T X | Schrittmotor-Treiber X-Achse, 48V/3A |
+| DM860T Y | Schrittmotor-Treiber Y-Achse, 48V |
 
 ---
 
-### Compartment: Externe Anzeige
-| Geraet | Rolle/Kommentar |
+#### HMI Panel
+
+##### Exposed (außen zugänglich)
+| Gerät | Rolle/Kommentar |
 | :--- | :--- |
-| Anzeige LED rot | Statusanzeige extern |
-| Anzeige LED gelb | Statusanzeige extern |
-| Anzeige LED gruen | Statusanzeige extern |
-| Anzeige LED blau | Statusanzeige extern |
+| Ruida LCD | Ruida Touchscreen |
+| LCD HMI Panel | Erweitertes Display |
+| Schlüsselschalter | Hauptfreigabe |
+| AN/AUS Schalter | Laser ein/ausschalten |
+| E-Stop | Sofortabschaltung |
+| Kühlung aktivieren | Startet Chiller |
+| COM SPS OK (rot/grün) | SPS kommuniziert |
+| Wasser OK (rot/grün) | Kühlwasser in Ordnung |
+| Durchfluss OK (rot/grün) | Wasserfluss vorhanden |
+| Druck OK (rot/gelb/grün) | Luftdruck in Ordnung |
+| Türen OK (gelb/grün) | Alle Türen geschlossen |
+| Endstop X (gelb/grün) | X-Achse referenziert |
+| Endstop Y (gelb/grün) | Y-Achse referenziert |
+| LASER BEREIT (gelb/grün) | Alle Freigaben aktiv |
+
+##### Inside (intern)
+| Gerät | Rolle/Kommentar |
+| :--- | :--- |
+| RFID Reader | Zugangskontrolle (lokal am ESP Top) |
+| ESP Top | Sub-Controller HMI: RFID, Status-LEDs, RS485 zu SPS |
 
 ---
 
-### Compartment: Maschine - Bewegungsachsen
-| Geraet | Rolle/Kommentar |
+#### Röhren Compartment
+| Gerät | Rolle/Kommentar |
 | :--- | :--- |
-| Stepper_X (ST4118M1206-A / geplant ST4118L3004-A) | X-Achsenmotor |
-| Stepper_Y (PKP266D28A2) | Y-Achsenmotor |
-| Endschalter_X (NO) | Referenz/Limit X |
-| Endschalter_Y (NO) | Referenz/Limit Y |
+| Laserröhre | CO2-Glasröhre, 80-100W |
+| Spiegel 1 | Erster Umlenkspiegel |
+| Durchflusssensor | Kühlwasser-Durchfluss |
+| Wanne / Regensensor | Leck-Erkennung unter der Röhre |
 
 ---
 
-### Compartment: Maschine - Safety und Interlocks
-| Geraet | Rolle/Kommentar |
+#### Laser Compartment
+
+##### Türsensoren
+| Gerät | Rolle/Kommentar |
 | :--- | :--- |
-| DOOR1 (NO) | Tuerkontakt in WP-Kette |
-| DOOR2 (NO) | Tuerkontakt in WP-Kette |
-| DOOR3 (NC) | Tuerkontakt in DRPROC-Kette |
-| DOOR4 (NC) | Tuerkontakt in DRPROC-Kette |
-| Chiller_Alarm Eingang | Chiller-Interlock |
+| DOOR1 (NO) | Türkontakt, WP-Kette |
+| DOOR2 (NO) | Türkontakt, WP-Kette |
+| DOOR3 (NC) | Türkontakt, DRPROC-Kette |
+| DOOR4 (NC) | Türkontakt, DRPROC-Kette |
+
+##### Fest montiert
+| Gerät | Rolle/Kommentar |
+| :--- | :--- |
+| Stepper Y (PKP266D28A2) | Y-Achsen Antrieb, fest am Rahmen |
+| Endschalter Y (NO) | Y-Referenzpunkt, fest am Rahmen |
+
+##### Bewegliche Y-Achse
+| Gerät | Rolle/Kommentar |
+| :--- | :--- |
+| Stepper X (ST4118L3004-A) | X-Achsen Antrieb, auf Y-Gantry |
+| Endschalter X (NO) | X-Referenzpunkt, auf Y-Gantry |
+| Spiegel 2 | Umlenkspiegel, auf Y-Achse |
+
+##### Beweglicher X-Kopf
+| Gerät | Rolle/Kommentar |
+| :--- | :--- |
+| Spiegel 3 | Umlenkspiegel, auf X-Kopf |
+| Linse | Fokussiert Laserstrahl auf Werkstück |
 
 ---
 
-### Compartment: Infrastruktur und Einspeisung
-| Geraet | Rolle/Kommentar |
+### Extern
+
+#### Luft & Filterturm
+| Gerät | Rolle/Kommentar |
 | :--- | :--- |
-| Versorgung Phase 1 (Supply_1) | Einspeisung fuer Schluesselfreigabezweig |
-| Versorgung Phase 2 (Supply_2) | Einspeisung fuer geschaltete Netzteile |
+| Filterturm | Abluft-Filteranlage |
+| Lüfter | Ventilation Abluft |
+| Kompressor | Air-Assist Druckluft |
+| Ventil | Air-Assist Ventil, 24V gesteuert |
+| Chiller | Wasserkühlung CO2-Röhre |
+| Drucksensor 1 | Filterturm Kanal 1, Protokoll /TBD/ (4-20mA o.ä.) |
+| Drucksensor 2 | Filterturm Kanal 2, Protokoll /TBD/ (4-20mA o.ä.) |
+
+#### Externes HMI
+
+##### Signalampel
+| Gerät | Rolle/Kommentar |
+| :--- | :--- |
+| Signalampel | Externe Statusanzeige: rot / gelb / grün / blau / Hupe |
 
 ---
 
-### Compartment: Luft und Optik
-| Geraet | Rolle/Kommentar |
-| :--- | :--- |
-| Filterturm | Externe Einheit mit Kompressor und Ventilation; geschaltet ueber Relais Kompressor und Relais Ventilation |
-| Drucksensor 1 | Druckmessung via SPI am RFID-Modul |
-| Drucksensor 2 | Druckmessung via SPI am RFID-Modul |
-| Air-Assist Pfad (Quelle/Ventil/Duese) | Im Wiring nur als Pfad, Details offen |
-| Abluftpfad (Kanal/Luefter/Ausgang) | Im Wiring nur als Pfad, Details offen |
-| Laserroehre | Quelle des optischen Pfads |
-| Spiegel 1 | Optische Umlenkung |
-| Spiegel 2 | Optische Umlenkung |
-| Spiegel 3 | Optische Umlenkung |
-| Linse | Fokussierung auf Werkstueck |
-
----
-
-## Anschluesse und Verdrahtung
+## Anschlüsse und Verdrahtung
 
 ### Signalketten
 
@@ -185,8 +234,8 @@ Atomare Ketten von Quelle bis Last, nach Funktion gruppiert.
 
 ### Bewegungsachsen
 ```
-Supply_2 -> LV_Relais -> Netzteil 48V -> DM860T_X -> Stepper_X
-Supply_2 -> LV_Relais -> Netzteil 48V -> DM860T_Y -> Stepper_Y
+230V_B -> HSC -> LVR -> PSU 48V -> DM860T_X -> Stepper_X
+230V_B -> HSC -> LVR -> PSU 48V -> DM860T_Y -> Stepper_Y
 
 Ruida (AXISX) -> DM860T_X -> Stepper_X
 Ruida (AXISY) -> DM860T_Y -> Stepper_Y
@@ -197,22 +246,31 @@ Ruida (CN4) <- Endschalter_Y
 
 ### Bedienpanel / HMI
 ```
+Ruida (HMI) -> Ruida LCD
 Ruida (HMI) -> LCD HMI Panel
 
-RFID Reader --(RS485)--> RP2350 -> Status LED rot/gelb/gruen/blau (HMI)
-RFID Reader -> LCD RFID Panel
-RFID Reader --(SPI)--> Drucksensor 1
-RFID Reader --(SPI)--> Drucksensor 2
-                                    -> Anzeige LED rot/gelb/gruen/blau (extern)
+RFID Reader --(lokal)--> ESP Top
+ESP Top -> Status LEDs (HMI)
+ESP Top --(RS485 via AHMI)--> Mini-SPS (Schaltschrank)
+
+Kühlung aktivieren (Taster) -> ESP Top --(RS485 via AHMI)--> Mini-SPS -> Relais Chiller
+
+```
+
+### Filterturm Sensorik
+```
+Drucksensor 1 (Filterturm) --(4-20mA/TBD via AFTS)--> Mini-SPS
+Drucksensor 2 (Filterturm) --(4-20mA/TBD via AFTS)--> Mini-SPS
 ```
 
 ### Einspeisung und Freigabe
 ```
-Supply_1 -> Key_Switch -> Flow_Relais -> Power_Switch -> Laser_Switch -> Laser PSU
-                                                                       -> Warnleuchte
-Supply_2 -> LV_Relais -> Netzteil 48V
-                       -> Netzteil 24V -> Ruida
-                                       -> RP2350
+230V_A -> Schlüsselschalter -> Flow_Relais -> AN/AUS_Schalter -> Laser_Switch -> Laser PSU
+                                                                               -> Warnleuchte
+230V_B -> HSC -> LVR -> PSU 48V
+                      -> PSU 24V A -> Ruida
+                      -> PSU 24V B -> Mini-SPS
+                                    -> HMI Panel
 ```
 
 ### Laser-Steuerung
@@ -234,32 +292,66 @@ Ruida (CN2-DRPROC) -> E-Stop (NC) -> DOOR3 (NC) -> DOOR4 (NC) -> Ruida (CN2-GND)
 
 ### Luft und Filterturm
 ```
-Supply_2 -> Relais Kompressor  -> Filterturm (Kompressor L/N)
-Supply_2 -> Relais Ventilation -> Filterturm (Ventilation L/N)
+230V_B -> HSC -> Relais Kompressor  -> AKOMP -> Kompressor
+230V_B -> HSC -> Relais Ventilation -> AVENT -> Lüfter (Filterturm)
+230V_B -> HSC -> Relais Chiller     -> ACH   -> Chiller
+PSU 24V A -> Mini-SPS -> AAIRV -> Ventil (Air-Assist)
 ```
 
 ---
 
-### Redesign-Verbindungen (nach Geraeten)
-Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
+### Redesign-Verbindungen (nach Geräten)
+Pro Gerät eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
+
+---
+
+### Schaltschrank – Infrastruktur & Einspeisung
+
+#### Gerät: Hauptschalter (Drehgriff)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| IN_L | Netz: [L] |
+| IN_N | Netz: [N] |
+| OUT_L | 230V A: [L], 230V B: [L] |
+| OUT_N | 230V A: [N], 230V B: [N] |
+
+---
+
+#### Gerät: 230V A (Versorgungsschiene)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| L | Hauptschalter: [OUT_L] |
+| N | Hauptschalter: [OUT_N] |
+| PE | /TBD/ |
+| Ausgang | Schlüsselschalter: [IN_L/IN_N] |
+
+---
+
+#### Gerät: 230V B (Versorgungsschiene)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| L | Hauptschalter: [OUT_L] |
+| N | Hauptschalter: [OUT_N] |
+| PE | /TBD/ |
+| Ausgang | HSC: [IN_L/IN_N] |
 
 ---
 
 ### Schaltschrank – Steuerung
 
-#### Geraet: Ruida RDC644G/S
+#### Gerät: Ruida RDC644G/S
 
-**CN1 – Allgemeine Ausgaenge**
+**CN1 – Allgemeine Ausgänge**
 | Pin | Signal | Verbunden mit |
 | :--- | :--- | :--- |
-| CN1-1 | GND | Netzteil 24V: [0V] |
+| CN1-1 | GND | PSU 24V A: [0V] |
 | CN1-2 | OUT2 | /TBD/ |
 | CN1-3 | OUT1 | /TBD/ |
 | CN1-4 | STATUS | /TBD/ |
 | CN1-5 | WIND | /TBD/ |
-| CN1-6 | +24V | Netzteil 24V: [24V] |
+| CN1-6 | +24V | PSU 24V A: [24V] |
 
-**CN2 – Allgemeine Eingaenge**
+**CN2 – Allgemeine Eingänge**
 | Pin | Signal | Verbunden mit |
 | :--- | :--- | :--- |
 | CN2-1 | GND | DOOR4: [NC], WP_10k: [B] |
@@ -303,7 +395,7 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 | :--- | :--- | :--- |
 | CN6-1..5 | alle | /TBD/ |
 
-**Achsausgaenge**
+**Achsausgänge**
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | AXISX Pin 1 (DIR_X) | DM860T_X: [DIR-] |
@@ -314,11 +406,11 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 | AXISY Pin 3 (+5V_Y) | DM860T_Y: [PUL+], [DIR+] |
 | AXISZ alle | /TBD/ |
 | AXISU alle | /TBD/ |
-| HMI | LCD HMI Panel |
+| HMI | Ruida LCD, LCD HMI Panel |
 
 ---
 
-#### Geraet: WP_10k Pull-Down (10k Widerstand)
+#### Gerät: WP_10k Pull-Down (10k Widerstand)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | A | Ruida: [CN5-4 (WP1)] |
@@ -326,31 +418,64 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-### Schaltschrank – Leistung und Versorgung
-
-#### Geraet: Netzteil 48V
+#### Gerät: Optische Barriere
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| L | LV_Relais: [NO1] |
-| N | LV_Relais: [NO2] |
+| IN (Sensoren) | Endschalter_X: [NO], Endschalter_Y: [NO], weitere Sensoren |
+| OUT (isoliert) | Mini-SPS: [/TBD/ Digitale Eingänge] |
+| VCC | PSU 24V B: [24V] |
+| GND | PSU 24V B: [0V] |
+
+---
+
+### Schaltschrank – Leistung und Versorgung
+
+#### Gerät: Hauptschütz (HSC)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| IN_L | 230V B: [L] |
+| IN_N | 230V B: [N] |
+| OUT_L | LVR: [COM1], Relais Kompressor: [COM1], Relais Ventilation: [COM1], Relais Chiller: [COM1] |
+| OUT_N | LVR: [COM2], Relais Kompressor: [COM2], Relais Ventilation: [COM2], Relais Chiller: [COM2] |
+| COIL+ | /TBD/ (gesteuert durch Schlüssel + AN/AUS + E-Stop) |
+| COIL- | /TBD/ |
+
+---
+
+#### Gerät: PSU 48V
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| L | LVR: [NO1] |
+| N | LVR: [NO2] |
 | PE | /TBD/ |
 | +48V | DM860T_X: [AC1], DM860T_Y: [AC1] |
 | 0V | DM860T_X: [AC2], DM860T_Y: [AC2] |
 
 ---
 
-#### Geraet: Netzteil 24V
+#### Gerät: PSU 24V A (Ruida / Air Assist)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| L | LV_Relais: [NO1] |
-| N | LV_Relais: [NO2] |
+| L | LVR: [NO1] |
+| N | LVR: [NO2] |
 | PE | /TBD/ |
 | 24V | Ruida: [CN1-6], Water_Flow_Relais: [COM2] |
 | 0V | Ruida: [CN1-1 (GND)] |
 
 ---
 
-#### Geraet: Laser PSU
+#### Gerät: PSU 24V B (SPS / HMI Panel)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| L | LVR: [NO1] |
+| N | LVR: [NO2] |
+| PE | /TBD/ |
+| 24V | Mini-SPS: [Versorgung +], HMI Panel: [/TBD/ VCC] |
+| 0V | Mini-SPS: [Versorgung -], HMI Panel: [/TBD/ GND] |
+
+---
+
+#### Gerät: Laser PSU
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | L (AC1) | Laser_Switch: [NO1] |
@@ -365,71 +490,83 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Geraet: LV_Relais
+#### Gerät: LV_Relais
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| COM1 | Versorgung Phase 2: [L2] |
-| NO1 | Netzteil 48V: [L], Netzteil 24V: [L] |
-| COM2 | Versorgung Phase 2: [N2] |
-| NO2 | Netzteil 48V: [N], Netzteil 24V: [N] |
+| COM1 | HSC: [OUT_L] |
+| NO1 | PSU 48V: [L], PSU 24V A: [L], PSU 24V B: [L] |
+| COM2 | HSC: [OUT_N] |
+| NO2 | PSU 48V: [N], PSU 24V A: [N], PSU 24V B: [N] |
 | COIL1 | /TBD/ |
 | COIL2 | /TBD/ |
 
 ---
 
-#### Geraet: Flow_Relais (Durchfluss Relais)
+#### Gerät: Flow_Relais (Durchfluss Relais)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| COM1 | Key_Switch: [OUT1] |
-| NO1 | Power_Switch: [IN] |
-| COM2 | Key_Switch: [OUT2] |
-| NO2 | Power_Switch: [N_IN] |
+| COM1 | Schlüsselschalter: [OUT1] |
+| NO1 | AN/AUS Schalter: [IN] |
+| COM2 | Schlüsselschalter: [OUT2] |
+| NO2 | AN/AUS Schalter: [N_IN] |
 | COIL1 | /TBD/ |
 | COIL2 | /TBD/ |
 
 ---
 
-#### Geraet: Laser_Switch
+#### Gerät: Laser_Switch
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| COM1 | Power_Switch: [OUT] |
-| COM2 | Power_Switch: [N_OUT] |
+| COM1 | AN/AUS Schalter: [OUT] |
+| COM2 | AN/AUS Schalter: [N_OUT] |
 | NO1 | Warnleuchte: [AC1], Laser PSU: [AC1] |
 | NO2 | Warnleuchte: [AC2], Laser PSU: [AC2] |
 
 ---
 
-#### Geraet: Relais Kompressor
+#### Gerät: Relais Kompressor
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| COM1 | Versorgung Phase 2: [L2] |
-| NO1 | Filterturm: [Kompressor L] |
-| COM2 | Versorgung Phase 2: [N2] |
-| NO2 | Filterturm: [Kompressor N] |
+| COM1 | HSC: [OUT_L] |
+| NO1 | AKOMP: [L] |
+| COM2 | HSC: [OUT_N] |
+| NO2 | AKOMP: [N] |
 | COIL1 | /TBD/ |
 | COIL2 | /TBD/ |
 
 ---
 
-#### Geraet: Relais Ventilation
+#### Gerät: Relais Ventilation
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| COM1 | Versorgung Phase 2: [L2] |
-| NO1 | Filterturm: [Ventilation L] |
-| COM2 | Versorgung Phase 2: [N2] |
-| NO2 | Filterturm: [Ventilation N] |
+| COM1 | HSC: [OUT_L] |
+| NO1 | AVENT: [L] |
+| COM2 | HSC: [OUT_N] |
+| NO2 | AVENT: [N] |
 | COIL1 | /TBD/ |
 | COIL2 | /TBD/ |
 
 ---
 
-#### Geraet: Water_Flow_Relais
+#### Gerät: Relais Chiller (RCH)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| COM1 | HSC: [OUT_L] |
+| NO1 | ACH: [L] |
+| COM2 | HSC: [OUT_N] |
+| NO2 | ACH: [N] |
+| COIL1 | /TBD/ |
+| COIL2 | /TBD/ |
+
+---
+
+#### Gerät: Water_Flow_Relais
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | COM1 | DOOR2: [NO] |
 | NO1 | Chiller_Alarm: [COM] |
 | NC1 | /TBD/ |
-| COM2 | Netzteil 24V: [24V] |
+| COM2 | PSU 24V A: [24V] |
 | NO2 | /TBD/ |
 | NC2 | Ruida: [CN5-4 (WP1)] |
 | COIL1 | /TBD/ |
@@ -437,26 +574,29 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Geraet: Micro SPS (RP2350-ETH-8DI-8RO)
+#### Gerät: Mini-SPS (RP2350-ETH-8DI-8RO)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| Versorgung + | Netzteil 24V: [24V] |
-| Versorgung - | Netzteil 24V: [0V] |
-| RS485 A | RFID Reader: [RS485 A] |
-| RS485 B | RFID Reader: [RS485 B] |
-| Ausgang 1 (LED rot HMI) | Status LED rot: [A] |
-| Ausgang 2 (LED gelb HMI) | Status LED gelb: [A] |
-| Ausgang 3 (LED gruen HMI) | Status LED gruen: [A] |
-| Ausgang 4 (LED blau HMI) | Status LED blau: [A] |
-| Ausgang 5 (LED rot extern) | Anzeige LED rot: [A] |
-| Ausgang 6 (LED gelb extern) | Anzeige LED gelb: [A] |
-| Ausgang 7 (LED gruen extern) | Anzeige LED gruen: [A] |
-| Ausgang 8 (LED blau extern) | Anzeige LED blau: [A] |
-| weitere Eingaenge | /TBD/ |
+| Versorgung + | PSU 24V B: [24V] |
+| Versorgung - | PSU 24V B: [0V] |
+| RS485 A | AHMI: [RS485 A] → ESP Top: [RS485 A] |
+| RS485 B | AHMI: [RS485 B] → ESP Top: [RS485 B] |
+| Ausgang 1 | Relais Kompressor: [COIL] |
+| Ausgang 2 | Relais Ventilation: [COIL] |
+| Ausgang 3 | Relais Chiller: [COIL] |
+| Ausgang 4 | /TBD/ |
+| Ausgang 5 | /TBD/ |
+| Ausgang 6 | /TBD/ |
+| Ausgang 7 | /TBD/ |
+| Ausgang 8 | /TBD/ |
+| Eingang 1 | Optische Barriere: [OUT] |
+| Eingang 2 | Durchflusssensor: [Signal] |
+| Eingang 3 | Regensensor: [Signal] |
+| weitere Eingänge | /TBD/ |
 
 ---
 
-#### Geraet: Warnleuchte
+#### Gerät: Warnleuchte
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | AC1 | Laser_Switch: [NO1] |
@@ -464,7 +604,7 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Geraet: Laser_Pullup_10k (10k Widerstand)
+#### Gerät: Laser_Pullup_10k (10k Widerstand)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | A | Laser PSU: [WP] |
@@ -474,11 +614,11 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ### Schaltschrank – Motorantriebe
 
-#### Geraet: Schrittmotor Treiber X (DM860T_X)
+#### Gerät: Schrittmotor Treiber X (DM860T_X)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| AC1 (48V) | Netzteil 48V: [+48V] |
-| AC2 (0V) | Netzteil 48V: [0V] |
+| AC1 (48V) | PSU 48V: [+48V] |
+| AC2 (0V) | PSU 48V: [0V] |
 | PUL+ | Ruida: [AXISX Pin 3 (+5V_X)] |
 | PUL- | Ruida: [AXISX Pin 2 (PUL_X)] |
 | DIR+ | Ruida: [AXISX Pin 3 (+5V_X)] |
@@ -494,11 +634,11 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Geraet: Schrittmotor Treiber Y (DM860T_Y)
+#### Gerät: Schrittmotor Treiber Y (DM860T_Y)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| AC1 (48V) | Netzteil 48V: [+48V] |
-| AC2 (0V) | Netzteil 48V: [0V] |
+| AC1 (48V) | PSU 48V: [+48V] |
+| AC2 (0V) | PSU 48V: [0V] |
 | PUL+ | Ruida: [AXISY Pin 3 (+5V_Y)] |
 | PUL- | Ruida: [AXISY Pin 2 (PUL_Y)] |
 | DIR+ | Ruida: [AXISY Pin 3 (+5V_Y)] |
@@ -514,26 +654,108 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
+### Schaltschrank – Externe Anschlüsse
+
+#### Gerät: ACH (Chiller 230V Ausgang)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| L | Relais Chiller: [NO1] |
+| N | Relais Chiller: [NO2] |
+| PE | /TBD/ |
+| -> Extern | Chiller: [AC_IN] |
+
+---
+
+#### Gerät: ACHSIG (Chiller Alarm Eingang)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| COM | Water_Flow_Relais: [NO1] |
+| NC | Laser PSU: [GND] |
+| <- Extern | Chiller: [Alarm OUT] |
+
+---
+
+#### Gerät: AVENT (Ventilation 230V Ausgang)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| L | Relais Ventilation: [NO1] |
+| N | Relais Ventilation: [NO2] |
+| PE | /TBD/ |
+| -> Extern | Lüfter: [AC_IN] |
+
+---
+
+#### Gerät: AKOMP (Kompressor 230V Ausgang)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| L | Relais Kompressor: [NO1] |
+| N | Relais Kompressor: [NO2] |
+| PE | /TBD/ |
+| -> Extern | Kompressor: [AC_IN] |
+
+---
+
+#### Gerät: AHMI (HMI Kabelverbindung)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| 24V | PSU 24V B: [24V] → ESP Top: [VCC] |
+| GND | PSU 24V B: [0V] → ESP Top: [GND] |
+| RS485 A | Mini-SPS: [RS485 A] ↔ ESP Top: [RS485 A] |
+| RS485 B | Mini-SPS: [RS485 B] ↔ ESP Top: [RS485 B] |
+| Sicherheit | E-Stop-Leitung, /TBD/ |
+
+---
+
+#### Gerät: AFTS (Filterturm Sensor Interface)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| Signal+ | Mini-SPS: [/TBD/ Eingang] |
+| Signal- | /TBD/ |
+| VCC | /TBD/ (falls Sensor-Versorgung nötig) |
+| GND | /TBD/ |
+| <- Extern | Drucksensor 1: [Signal], Drucksensor 2: [Signal] |
+| Protokoll | /TBD/ (aktuell SPI, Ziel: 4-20mA oder vergleichbares Industrieprotokoll) |
+
+---
+
+#### Gerät: AAIRV (Ventil 24V Ausgang)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| + | Mini-SPS: [/TBD/ Relais-Ausgang] |
+| - | PSU 24V A: [0V] |
+| -> Extern | Ventil: [24V IN] |
+
+---
+
 ### HMI Panel
 
-#### Geraet: LCD HMI Panel
+#### Gerät: Ruida LCD (Touchscreen)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| HMI | Ruida: [HMI-Port] |
+| VCC | /TBD/ |
+| GND | /TBD/ |
+
+---
+
+#### Gerät: LCD HMI Panel
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | HMI | Ruida: [HMI-Port] |
 
 ---
 
-#### Geraet: Key_Switch (Schluesselschalter)
+#### Gerät: Schlüsselschalter
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| IN1 | Versorgung Phase 1: [L1] |
-| IN2 | Versorgung Phase 1: [N1] |
+| IN1 | 230V A: [L] |
+| IN2 | 230V A: [N] |
 | OUT1 | Flow_Relais: [COM1] |
 | OUT2 | Flow_Relais: [COM2] |
 
 ---
 
-#### Geraet: Power_Switch (Ein-/Ausschalter)
+#### Gerät: AN/AUS Schalter
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | IN | Flow_Relais: [NO1] |
@@ -543,7 +765,16 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Geraet: E-Stop (Not-Halt)
+#### Gerät: Kühlung aktivieren (Taster)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| OUT | ESP Top: [/TBD/ Eingang] |
+| VCC | /TBD/ |
+| GND | /TBD/ |
+
+---
+
+#### Gerät: E-Stop (Not-Halt)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | COM1 | Ruida: [CN2-3 (DRPROC)] |
@@ -553,65 +784,61 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Geraet: RFID Reader
+#### Gerät: RFID Reader
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| VCC | /TBD/ |
-| GND | /TBD/ |
-| RS485 A | RP2350: [RS485 A] |
-| RS485 B | RP2350: [RS485 B] |
-| Display | LCD RFID Panel: [Eingang] |
-| SPI MOSI | Drucksensor 1: [MOSI], Drucksensor 2: [MOSI] |
-| SPI MISO | Drucksensor 1: [MISO], Drucksensor 2: [MISO] |
-| SPI SCK | Drucksensor 1: [SCK], Drucksensor 2: [SCK] |
-| SPI CS1 | Drucksensor 1: [CS] |
-| SPI CS2 | Drucksensor 2: [CS] |
+| VCC | ESP Top: [/TBD/ 3.3V/5V] |
+| GND | ESP Top: [GND] |
+| SPI/UART | ESP Top: [/TBD/ lokal] |
 
 ---
 
-#### Geraet: LCD RFID Panel
+#### Gerät: ESP Top (Sub-Controller HMI)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| Eingang | RFID Reader: [Display] |
-| VCC | /TBD/ |
-| GND | /TBD/ |
+| VCC (24V) | AHMI: [24V] |
+| GND | AHMI: [GND] |
+| RS485 A | AHMI: [RS485 A] → Mini-SPS: [RS485 A] |
+| RS485 B | AHMI: [RS485 B] → Mini-SPS: [RS485 B] |
+| RFID | RFID Reader: [SPI/UART lokal] |
+| LED Ausgänge | Status LEDs (COM SPS OK, Wasser, Durchfluss, Druck, Türen, EndX, EndY, Laser Bereit) |
+| Sicherheitsleitungen | E-Stop, /TBD/ |
 
 ---
 
-#### Geraet: ESP (Top)
-| Anschluss | Verbunden mit |
-| :--- | :--- |
-| VCC | /TBD/ |
-| GND | /TBD/ |
-| I/O | /TBD/ |
-
----
-
-#### Geraet: Status LEDs (HMI)
-| Geraet | Anschluss + | Anschluss - | Verbunden mit |
+#### Gerät: Status LEDs (HMI)
+| Gerät | Anschluss + | Anschluss - | Verbunden mit |
 | :--- | :--- | :--- | :--- |
-| Status LED rot | A | K | RP2350: [Ausgang 1], K -> /TBD/ GND |
-| Status LED gelb | A | K | RP2350: [Ausgang 2], K -> /TBD/ GND |
-| Status LED gruen | A | K | RP2350: [Ausgang 3], K -> /TBD/ GND |
-| Status LED blau | A | K | RP2350: [Ausgang 4], K -> /TBD/ GND |
+| COM SPS OK | A | K | ESP Top: [LED Ausgang], K -> GND |
+| Wasser OK | A | K | ESP Top: [LED Ausgang], K -> GND |
+| Durchfluss OK | A | K | ESP Top: [LED Ausgang], K -> GND |
+| Druck OK | A | K | ESP Top: [LED Ausgang], K -> GND |
+| Türen OK | A | K | ESP Top: [LED Ausgang], K -> GND |
+| Endstop X | A | K | ESP Top: [LED Ausgang], K -> GND |
+| Endstop Y | A | K | ESP Top: [LED Ausgang], K -> GND |
+| LASER BEREIT | A | K | ESP Top: [LED Ausgang], K -> GND |
 
 ---
 
 ### Externe Anzeige
 
-#### Geraet: Anzeige LEDs (extern)
-| Geraet | Anschluss + | Anschluss - | Verbunden mit |
-| :--- | :--- | :--- | :--- |
-| Anzeige LED rot | A | K | RP2350: [Ausgang 5], K -> /TBD/ GND |
-| Anzeige LED gelb | A | K | RP2350: [Ausgang 6], K -> /TBD/ GND |
-| Anzeige LED gruen | A | K | RP2350: [Ausgang 7], K -> /TBD/ GND |
-| Anzeige LED blau | A | K | RP2350: [Ausgang 8], K -> /TBD/ GND |
+#### Gerät: Signalampel (extern)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| rot | /TBD/ |
+| gelb | /TBD/ |
+| grün | /TBD/ |
+| blau | /TBD/ |
+| Hupe | /TBD/ |
+| VCC | /TBD/ |
+| GND | /TBD/ |
+| Treiber | /TBD/ (Mini-SPS Ausgänge bereits belegt — separaten Controller oder Erweiterung prüfen) |
 
 ---
 
 ### Maschine – Bewegungsachsen
 
-#### Geraet: Schrittmotor X (ST4118M1206-A / geplant ST4118L3004-A)
+#### Gerät: Schrittmotor X (ST4118L3004-A)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | A+ | DM860T_X: [A+] |
@@ -621,7 +848,7 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Geraet: Schrittmotor Y (PKP266D28A2)
+#### Gerät: Schrittmotor Y (PKP266D28A2)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | A+ | DM860T_Y: [A+] |
@@ -631,7 +858,7 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Geraet: Endschalter X (NO)
+#### Gerät: Endschalter X (NO)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | COM | Ruida: [CN4-1 (GND)] |
@@ -639,7 +866,7 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Geraet: Endschalter Y (NO)
+#### Gerät: Endschalter Y (NO)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | COM | Ruida: [CN4-1 (GND)] |
@@ -649,7 +876,7 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ### Maschine – Safety und Interlocks
 
-#### Geraet: DOOR1 (NO – WP-Kette)
+#### Gerät: DOOR1 (NO – WP-Kette)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | COM | Laser PSU: [WP] |
@@ -657,7 +884,7 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Geraet: DOOR2 (NO – WP-Kette)
+#### Gerät: DOOR2 (NO – WP-Kette)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | COM | DOOR1: [NO] |
@@ -665,7 +892,7 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Geraet: DOOR3 (NC – DRPROC-Kette)
+#### Gerät: DOOR3 (NC – DRPROC-Kette)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | COM | E_Stop: [NC1] |
@@ -673,7 +900,7 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Geraet: DOOR4 (NC – DRPROC-Kette)
+#### Gerät: DOOR4 (NC – DRPROC-Kette)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
 | COM | DOOR3: [NC] |
@@ -681,86 +908,130 @@ Pro Geraet eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Geraet: Chiller_Alarm Eingang
-| Anschluss | Verbunden mit |
-| :--- | :--- |
-| COM | Water_Flow_Relais: [NO1] |
-| NC | Laser PSU: [GND] |
+#### Gerät: Chiller_Alarm Eingang
+Siehe ACHSIG (Schaltschrank – Externe Anschlüsse).
 
 ---
 
-### Infrastruktur und Einspeisung
+### Röhren Compartment
 
-#### Geraet: Versorgung Phase 1 (Supply_1)
+#### Gerät: Durchflusssensor
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| L1 | Key_Switch: [IN1] |
-| N1 | Key_Switch: [IN2] |
-| PE1 | /TBD/ |
+| VCC | /TBD/ |
+| GND | /TBD/ |
+| Signal | Water_Flow_Relais: [COIL] oder Mini-SPS: [/TBD/ Eingang] |
 
 ---
 
-#### Geraet: Versorgung Phase 2 (Supply_2)
+#### Gerät: Regensensor (in Wanne)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| L2 | LV_Relais: [COM1] |
-| N2 | LV_Relais: [COM2] |
-| PE2 | /TBD/ |
+| VCC | /TBD/ |
+| GND | /TBD/ |
+| Signal | Mini-SPS: [/TBD/ Eingang] |
 
 ---
 
-### Luft und Optik
+### Extern – Luft & Filterturm
 
 #### Luftpfad (Air-Assist)
-Kompressor/Zufuhr -> /TBD/ Ventil/Regelung -> Duese am Laserkopf
+Kompressor -> AKOMP -> Relais Kompressor -> HSC; Ventil (24V) gesteuert via AAIRV durch Mini-SPS
 
 #### Abluftpfad
-Arbeitsraum -> Abluftleitung -> /TBD/ Luefter -> Abluftausgang
+Arbeitsraum -> Abluftleitung -> Lüfter (Filterturm) -> Abluftausgang
 
-#### Geraet: Filterturm
+#### Gerät: Filterturm
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| Kompressor L | Relais Kompressor: [NO1] |
-| Kompressor N | Relais Kompressor: [NO2] |
-| Ventilation L | Relais Ventilation: [NO1] |
-| Ventilation N | Relais Ventilation: [NO2] |
+| Kompressor L | AKOMP: [L] |
+| Kompressor N | AKOMP: [N] |
+| Ventilation L | AVENT: [L] |
+| Ventilation N | AVENT: [N] |
+| SPI (Drucksensoren) | ASPI |
 
 ---
 
-#### Geraet: Drucksensor 1
+#### Gerät: Lüfter (Ventilation Abluft)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| VCC | /TBD/ |
-| GND | /TBD/ |
-| MOSI | RFID Reader: [SPI MOSI] |
-| MISO | RFID Reader: [SPI MISO] |
-| SCK | RFID Reader: [SPI SCK] |
-| CS | RFID Reader: [SPI CS1] |
+| AC_IN L | AVENT: [L] |
+| AC_IN N | AVENT: [N] |
+| PE | /TBD/ |
 
 ---
 
-#### Geraet: Drucksensor 2
+#### Gerät: Kompressor (Air-Assist Druckluft)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| VCC | /TBD/ |
-| GND | /TBD/ |
-| MOSI | RFID Reader: [SPI MOSI] |
-| MISO | RFID Reader: [SPI MISO] |
-| SCK | RFID Reader: [SPI SCK] |
-| CS | RFID Reader: [SPI CS2] |
+| AC_IN L | AKOMP: [L] |
+| AC_IN N | AKOMP: [N] |
+| PE | /TBD/ |
+
+---
+
+#### Gerät: Ventil (Air-Assist, 24V)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| + | AAIRV: [+] |
+| - | AAIRV: [-] |
+
+---
+
+#### Gerät: Drucksensor 1 (Filterturm Kanal 1)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| Signal | AFTS: [Signal+] |
+| GND | AFTS: [GND] |
+| VCC | AFTS: [VCC] (falls benötigt) |
+| Protokoll | /TBD/ (Ziel: 4-20mA) |
+
+---
+
+#### Gerät: Drucksensor 2 (Filterturm Kanal 2)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| Signal | AFTS: [Signal+] |
+| GND | AFTS: [GND] |
+| VCC | AFTS: [VCC] (falls benötigt) |
+| Protokoll | /TBD/ (Ziel: 4-20mA) |
+
+---
+
+#### Gerät: Chiller (Wasserkühlung CO2-Röhre)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| AC_IN L | ACH: [L] |
+| AC_IN N | ACH: [N] |
+| PE | /TBD/ |
+| Alarm OUT | ACHSIG: [<- Extern] |
+| Wasser OUT | Laserröhre: [Kühlwasser IN] |
+| Wasser IN | Laserröhre: [Kühlwasser OUT] |
+
+---
 
 #### Optischer Pfad
-Laserroehre -> Spiegel 1 -> Spiegel 2 -> Spiegel 3 -> Linse -> Werkstueck
+Laserröhre -> Spiegel 1 -> Spiegel 2 -> Spiegel 3 -> Linse -> Werkstück
 
 ---
 
 ### Offene Punkte
-- PE-Fuehrung aller Geraete vollstaendig dokumentieren
-- LV_Relais und Flow_Relais Spulenversorgung klaeren
-- LED Kathoden: gemeinsame GND-Leitung oder Einzelwiderstaende klaeren
+- PE-Führung aller Geräte vollständig dokumentieren
+- Hauptschütz: genaue Spulensteuerung (Schlüssel + AN/AUS + E-Stop) verdrahten
+- LVR und Flow_Relais Spulenversorgung klären
+- LED Kathoden: gemeinsame GND-Leitung oder Einzelwiderstaende klären
 - ESP Pinout nachtragen
-- Luftkomponenten (Ventiltyp, Schlauchdimensionen, Luefterdaten) konkretisieren
-- WP1 Fail-Safe Logik mit Ruida-Parametern final pruefen
+- Luftkomponenten (Ventiltyp, Schlauchdimensionen, Lüfterdaten) konkretisieren
+- WP1 Fail-Safe Logik mit Ruida-Parametern final prüfen
+- Optische Barriere: genaue I/O-Zuordnung zu Mini-SPS und Sensoren
+- PSU 24V A vs. PSU 24V B: genaue Lastverteilung dokumentieren
+- Externe Anzeige LEDs: Treiber klären (ESP Top oder separater Controller)
+- Durchflusssensor: Signal-Routing (direkt zu WFR Spule oder via Mini-SPS)
+- AHMI Kabel: genaue Leitungsanzahl und Steckverbinder festlegen (RS485 + 24V + Sicherheitsleitungen)
+- ESP Top RFID-Interface: Protokoll und Pinout (SPI / UART) klären
+- AFTS: Sensorprotokoll festlegen (4-20mA bevorzugt) und Kabeltyp zum Filterturm klären
+- Drucksensoren Filterturm: Sensortyp auswaehlen der 4-20mA oder Industrieprotokoll unterstuetzt
+- **ESP Top API-Migration:** Aktuell Legacy-API für RFID-Zugangsberechtigung — auf easyVerwaltung-API umstellen
 
 ## Teststatus
 
