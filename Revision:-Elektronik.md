@@ -60,6 +60,47 @@ Es wird auch eine safety loop an dem WP implementiert
 
 ## Komponenten / Systemuebersicht
 
+### Systemdiagramm
+
+```mermaid
+graph TD
+    subgraph Schaltschrank
+        Steuerung["Steuerung\nRuida RDC644G/S\nWP 10k Pull-Down"]
+        Leistung["Leistung & Versorgung\nPSU 48V · PSU 24V\nLaser PSU\nLV-Relais · Flow-Relais\nLaser Switch · Warnleuchte\nRelais Kompressor · Ventilation\nWater-Flow-Relais\nMicro SPS RP2350\nLaser Pullup 10k"]
+        Antriebe["Motorantriebe\nDM860T X\nDM860T Y"]
+    end
+    subgraph HMI["HMI Panel"]
+        HMIGer["LCD HMI Panel · LCD RFID Panel\nKey Switch · Power Switch · E-Stop\nRFID Reader · ESP Top\nStatus LED rot · gelb · gruen · blau\nDrucksensor 1 · Drucksensor 2"]
+    end
+    subgraph ExtA["Externe Anzeige"]
+        ExtGer["Anzeige LED rot · gelb · gruen · blau"]
+    end
+    subgraph Maschine
+        MaschFix["Laserroehre · Spiegel 1"]
+        subgraph Safety["Safety & Interlocks"]
+            SafeGer["DOOR1 NO · DOOR2 NO\nDOOR3 NC · DOOR4 NC\nChiller Alarm"]
+        end
+        subgraph YAchse["Bewegliche Y-Achse"]
+            YGer["Stepper Y (PKP266D28A2)\nEndschalter Y · Spiegel 2"]
+            subgraph XKopf["X-Kopf"]
+                XGer["Stepper X (ST4118L3004-A)\nEndschalter X · Spiegel 3 · Linse"]
+            end
+        end
+    end
+    subgraph Infra["Infrastruktur & Einspeisung"]
+        InfGer["Supply 1 · Supply 2"]
+    end
+    subgraph LuftFilter["Luft & Filterturm"]
+        LuftGer["Filterturm"]
+    end
+
+    Antriebe ~~~ HMIGer
+    HMIGer   ~~~ ExtGer
+    ExtGer   ~~~ MaschFix
+    XGer     ~~~ InfGer
+    InfGer   ~~~ LuftGer
+```
+
 ### Geraeteliste nach Compartments
 
 Empfohlene Schnellreferenzen:
