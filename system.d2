@@ -1,0 +1,174 @@
+# Farbschema (semantisch):
+# 🔵 Blau   (#dbeafe / #2563eb) — Schaltschrank / Elektronik
+# 🟢 Grün   (#dcfce7 / #16a34a) — HMI Panel / Bedienung
+# 🟠 Orange (#ffedd5 / #ea580c) — Röhren Compartment / Optik
+# 🟡 Gelb   (#fef9c3 / #ca8a04) — Laser Compartment
+# 🔴 Rot    (#fee2e2 / #dc2626) — Türsensoren / Safety
+# 🟣 Lila   (#ede9fe / #7c3aed) — Bewegliche Achsen / Mechanik
+# ⚫ Grau   (#f1f5f9 / #94a3b8) — Externe Infrastruktur / Inside
+
+grid-rows: 2
+grid-columns: 1
+
+Maschine: {
+  grid-columns: 1
+  style.fill: "#f8fafc"
+  style.stroke: "#64748b"
+
+  Schaltschrank: {
+    grid-columns: 2
+    style.fill: "#dbeafe"
+    style.stroke: "#2563eb"
+
+    Einspeisung: "Infrastruktur & Einspeisung" {
+      grid-columns: 2
+      style.fill: "#eff6ff"
+      style.stroke: "#93c5fd"
+      S1: "230V A"
+      S2: "230V B"
+    }
+
+    Steuerung: {
+      style.fill: "#eff6ff"
+      style.stroke: "#93c5fd"
+      Ruida: "Ruida RDC644G/S"
+      WP10k: "WP 10k Pull-Down"
+    }
+
+    Leistung: "Leistung & Versorgung" {
+      grid-columns: 2
+      style.fill: "#eff6ff"
+      style.stroke: "#93c5fd"
+      PSU48: "PSU 48V"
+      PSU24: "PSU 24V"
+      LaserPSU: "Laser PSU"
+      LVR: "LV-Relais"
+      FR: "Flow-Relais"
+      LS: "Laser Switch"
+      WL: "Warnleuchte"
+      RK: "Relais Kompressor"
+      RV: "Relais Ventilation"
+      WFR: "Water-Flow-Relais"
+      RP2350: "Micro SPS RP2350"
+      LP10k: "Laser Pullup 10k"
+    }
+
+    Antriebe: "Motorantriebe" {
+      style.fill: "#eff6ff"
+      style.stroke: "#93c5fd"
+      DX: "DM860T X"
+      DY: "DM860T Y"
+    }
+  }
+
+  HMI: "HMI Panel" {
+    grid-columns: 2
+    style.fill: "#dcfce7"
+    style.stroke: "#16a34a"
+
+    Exposed: {
+      grid-columns: 2
+      style.fill: "#f0fdf4"
+      style.stroke: "#4ade80"
+      RuidaLCD: "Ruida LCD"
+      LHMI: "LCD HMI Panel"
+      KS: "Schlüsselschalter"
+      PS: "AN/AUS Schalter"
+      ES: "E-Stop"
+      Kuehlung: "Kühlung aktivieren"
+      LEDs: "Status LEDs" {
+        grid-columns: 2
+        style.fill: "#dcfce7"
+        style.stroke: "#86efac"
+        COM_SPS: "COM SPS OK (rot/grün)"
+        Wasser: "Wasser OK (rot/grün)"
+        Durchfluss: "Durchfluss OK (rot/grün)"
+        Druck: "Druck OK (rot/gelb/grün)"
+        Tueren: "Türen OK (gelb/grün)"
+        EndX: "Endstop X (gelb/grün)"
+        EndY: "Endstop Y (gelb/grün)"
+        LaserBereit: "LASER BEREIT (gelb/grün)"
+      }
+    }
+
+    Inside: {
+      grid-columns: 1
+      style.fill: "#f1f5f9"
+      style.stroke: "#94a3b8"
+      RFID: "RFID Reader"
+      ESP: "ESP Top"
+      DS1: "Drucksensor 1"
+      DS2: "Drucksensor 2"
+    }
+  }
+
+  Roehre: "Röhren Compartment" {
+    grid-columns: 2
+    style.fill: "#ffedd5"
+    style.stroke: "#ea580c"
+    LR: "Laserröhre"
+    SP1: "Spiegel 1"
+    Wanne: {
+      style.fill: "#fff7ed"
+      style.stroke: "#fdba74"
+      RS: "Regensensor"
+    }
+    DFS: "Durchflusssensor"
+  }
+
+  LaserComp: "Laser Compartment" {
+    grid-columns: 1
+    style.fill: "#fef9c3"
+    style.stroke: "#ca8a04"
+
+    Safety: "Türsensoren" {
+      style.fill: "#fee2e2"
+      style.stroke: "#dc2626"
+      D1: "DOOR1 NO"
+      D2: "DOOR2 NO"
+      D3: "DOOR3 NC"
+      D4: "DOOR4 NC"
+    }
+
+    SY: "Stepper Y (PKP266D28A2)"
+
+    YAchse: "Bewegliche Y-Achse" {
+      style.fill: "#ede9fe"
+      style.stroke: "#7c3aed"
+      SX: "Stepper X (ST4118L3004-A)"
+      EY: "Endschalter Y"
+      SP2: "Spiegel 2"
+      XKopf: "Beweglicher X-Kopf" {
+        grid-columns: 2
+        style.fill: "#f5f3ff"
+        style.stroke: "#a78bfa"
+        EX: "Endschalter X"
+        SP3: "Spiegel 3"
+        LN: "Linse"
+      }
+    }
+  }
+}
+
+Extern: "" {
+  style.stroke: transparent
+  style.fill: transparent
+  grid-columns: 2
+
+  LuftFilter: "Luft & Filterturm (extern)" {
+    style.fill: "#f0fdf4"
+    style.stroke: "#4b5563"
+    FT: "Filterturm"
+    Komp: "Kompressor"
+  }
+
+  ExtA: "Externe Anzeige" {
+    grid-columns: 4
+    style.fill: "#fdf4ff"
+    style.stroke: "#9333ea"
+    ALrot: "Anzeige LED rot"
+    ALgelb: "Anzeige LED gelb"
+    ALgruen: "Anzeige LED gruen"
+    ALblau: "Anzeige LED blau"
+  }
+}
