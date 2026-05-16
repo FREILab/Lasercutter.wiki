@@ -37,6 +37,10 @@ Maschine: {
       style.stroke: "#93c5fd"
       Ruida: "Ruida RDC644G/S\n(Haupt-CNC-Controller)"
       WP10k: "WP 10k Pull-Down\n(Signalstabilisierung WP1)"
+      Opto: "Optische Barriere\n(SPS liest Endstops & Sensoren isoliert)" {
+        style.fill: "#fee2e2"
+        style.stroke: "#dc2626"
+      }
     }
 
     Leistung: "Leistung & Versorgung" {
@@ -44,14 +48,26 @@ Maschine: {
       style.fill: "#eff6ff"
       style.stroke: "#93c5fd"
       PSU48: "PSU 48V\n(Versorgt Schrittmotor-Treiber)"
-      PSU24A: "PSU 24V A\n(Versorgt Ruida)"
+      PSU24A: "PSU 24V A\n(Versorgt Ruida, Air Assist Relais)"
       PSU24B: "PSU 24V B\n(Versorgt SPS, HMI Panel)"
       LaserPSU: "Laser PSU\n(CO2-Röhre Ansteuerung)"
-      HSC: "Hauptschütz\n(gesteuert by Schlüssel + AN/AUS + ESTOP)"
+      HSC: "Hauptschütz\n(gesteuert by Schlüssel + AN/AUS + ESTOP)" {
+        style.fill: "#fee2e2"
+        style.stroke: "#dc2626"
+      }
       LVR: "LV-Relais\n(Schaltet 230V B für Netzteile)"
-      FR: "Flow-Relais\n(Freigabe nach Schlüssel)"
-      LS: "Laser Switch\n(Schaltet Laser PSU + Warnleuchte)"
-      WL: "Warnleuchte\n(Laser aktiv Signal)"
+      FR: "Flow-Relais\n(Freigabe nach Schlüssel)" {
+        style.fill: "#fee2e2"
+        style.stroke: "#dc2626"
+      }
+      LS: "Laser Switch\n(Schaltet Laser PSU + Warnleuchte)" {
+        style.fill: "#fee2e2"
+        style.stroke: "#dc2626"
+      }
+      WL: "Warnleuchte\n(Laser aktiv Signal)" {
+        style.fill: "#fee2e2"
+        style.stroke: "#dc2626"
+      }
       RK: "Relais Kompressor\n(Schaltet Air-Assist)"
       RV: "Relais Ventilation\n(Schaltet Abluft)"
       WFR: "Water-Flow-Relais\n(Wasserfluss-Interlock)"
@@ -65,10 +81,14 @@ Maschine: {
       style.fill: "#eff6ff"
       style.stroke: "#93c5fd"
       ACH: "Chiller 230V\n(230V Ausgang)"
-      ACHSIG: "Chiller Alarm\n(Signal in WP-Kette)"
+      ACHSIG: "Chiller Alarm\n(Signal in WP-Kette)" {
+        style.fill: "#fee2e2"
+        style.stroke: "#dc2626"
+      }
       AVENT: "Ventilation\n(230V Ausgang)"
       AKOMP: "Kompressor\n(230V Ausgang)"
       ASPI: "SPI Interface\n(Drucksensoren Filterturm)"
+      AAIRV: "Ventil 24V\n(Steuerausgang Air-Assist Ventil)"
     }
 
     Antriebe: "Motorantriebe" {
@@ -92,7 +112,10 @@ Maschine: {
       LHMI: "LCD HMI Panel\n(Erweitertes Display)"
       KS: "Schlüsselschalter\n(Hauptfreigabe)"
       PS: "AN/AUS Schalter\n(Laser ein/ausschalten)"
-      ES: "E-Stop\n(Sofortabschaltung)"
+      ES: "E-Stop\n(Sofortabschaltung)" {
+        style.fill: "#fee2e2"
+        style.stroke: "#dc2626"
+      }
       Kuehlung: "Kühlung aktivieren\n(Startet Chiller)"
       LEDs: "Status LEDs" {
         grid-columns: 2
@@ -129,9 +152,15 @@ Maschine: {
     Wanne: {
       style.fill: "#fff7ed"
       style.stroke: "#fdba74"
-      RS: "Regensensor\n(Leck-Erkennung)"
+      RS: "Regensensor\n(Leck-Erkennung)" {
+        style.fill: "#fee2e2"
+        style.stroke: "#dc2626"
+      }
     }
-    DFS: "Durchflusssensor\n(Kühlwasser-Durchfluss)"
+    DFS: "Durchflusssensor\n(Kühlwasser-Durchfluss)" {
+      style.fill: "#fee2e2"
+      style.stroke: "#dc2626"
+    }
   }
 
   LaserComp: "Laser Compartment" {
@@ -140,27 +169,39 @@ Maschine: {
     style.stroke: "#ca8a04"
 
     Safety: "Türsensoren" {
-      style.fill: "#fee2e2"
-      style.stroke: "#dc2626"
-      D1: "DOOR1 NO\n(WP-Kette)"
-      D2: "DOOR2 NO\n(WP-Kette)"
-      D3: "DOOR3 NC\n(DRPROC-Kette)"
-      D4: "DOOR4 NC\n(DRPROC-Kette)"
+      style.fill: "#eff6ff"
+      style.stroke: "#93c5fd"
+      D1: "DOOR1 NO\n(WP-Kette)" {
+        style.fill: "#fee2e2"
+        style.stroke: "#dc2626"
+      }
+      D2: "DOOR2 NO\n(WP-Kette)" {
+        style.fill: "#fee2e2"
+        style.stroke: "#dc2626"
+      }
+      D3: "DOOR3 NC\n(DRPROC-Kette)" {
+        style.fill: "#fee2e2"
+        style.stroke: "#dc2626"
+      }
+      D4: "DOOR4 NC\n(DRPROC-Kette)" {
+        style.fill: "#fee2e2"
+        style.stroke: "#dc2626"
+      }
     }
 
     SY: "Stepper Y (PKP266D28A2)\n(Y-Achsen Antrieb, fest)"
+    EY: "Endschalter Y\n(Y-Referenzpunkt, fest)"
 
     YAchse: "Bewegliche Y-Achse" {
       style.fill: "#ede9fe"
       style.stroke: "#7c3aed"
       SX: "Stepper X (ST4118L3004-A)\n(X-Achsen Antrieb, auf Y-Gantry)"
-      EY: "Endschalter Y\n(Y-Referenzpunkt)"
+      EX: "Endschalter X\n(X-Referenzpunkt, auf Y-Gantry)"
       SP2: "Spiegel 2\n(Umlenkspiegel, auf Y-Achse)"
       XKopf: "Beweglicher X-Kopf" {
         grid-columns: 2
         style.fill: "#f5f3ff"
         style.stroke: "#a78bfa"
-        EX: "Endschalter X\n(X-Referenzpunkt)"
         SP3: "Spiegel 3\n(Umlenkspiegel, auf X-Kopf)"
         LN: "Linse\n(Fokussiert Laserstrahl)"
       }
@@ -179,6 +220,7 @@ Extern: "" {
     FT: "Filterturm\n(Abluft-Filteranlage)"
     Luefter: "Lüfter\n(Ventilation Abluft)"
     Komp: "Kompressor\n(Air-Assist Druckluft)"
+    Ventil: "Ventil\n(Air-Assist, 24V gesteuert)"
     Chiller: "Chiller\n(Wasserkühlung CO2-Röhre)"
   }
 
