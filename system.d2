@@ -29,7 +29,7 @@ Maschine: {
         style.stroke: "#16a34a"
       }
       S1: "230V A\n(Versorgt Laser, Ruida)"
-      S2: "230V B\n(Versorgt SPS, Kompressor, Chiller)"
+      S2: "230V B\n(Versorgt ESP32-Master, Kompressor, Chiller)"
     }
 
     Steuerung: {
@@ -49,7 +49,7 @@ Maschine: {
       style.stroke: "#93c5fd"
       PSU48: "PSU 48V\n(Versorgt Schrittmotor-Treiber)"
       PSU24A: "PSU 24V A\n(Versorgt Ruida, Air Assist Relais)"
-      PSU24B: "PSU 24V B\n(Versorgt SPS, HMI Panel)"
+      PSU24B: "PSU 24V B\n(Versorgt ESP32-Master, HMI Panel)"
       LaserPSU: "Laser PSU\n(CO2-Röhre Ansteuerung)"
       HSC: "Hauptschütz\n(gesteuert by Schlüssel + AN/AUS + ESTOP)" {
         style.fill: "#fee2e2"
@@ -68,11 +68,14 @@ Maschine: {
         style.fill: "#fee2e2"
         style.stroke: "#dc2626"
       }
-      RK: "Relais Kompressor\n(Schaltet Air-Assist)"
-      RV: "Relais Ventilation\n(Schaltet Abluft)"
+      ABBK: "ABB ESB20-20N-01\n(Schütz Kompressor, 2-polig 20A)"
+      ABBV: "ABB ESB20-20N-01\n(Schütz Ventilation, 2-polig 20A)"
       WFR: "Water-Flow-Relais\n(Wasserfluss-Interlock)"
-      RCH: "Relais Chiller\n(Schaltet Chiller)"
-      RP2350: "Mini-SPS\n(Relais I/O, RS485 zu ESP Top)"
+      ABBCH: "ABB ESB20-20N-01\n(Schütz Chiller, 2-polig 20A)"
+      Waveshare: "Waveshare ESP32-S3-ETH-8DI-8RO\n(Master: RS485-Bus, 8DI/8RO)" {
+        style.fill: "#dbeafe"
+        style.stroke: "#2563eb"
+      }
       LP10k: "Laser Pullup 10k\n(Pull-Up auf WP/IN)"
     }
 
@@ -87,9 +90,9 @@ Maschine: {
       }
       AVENT: "Ventilation\n(230V Ausgang)"
       AKOMP: "Kompressor\n(230V Ausgang)"
-      AHMI: "HMI Kabel\n(RS485 + 24V zu ESP Top)"
-      AAIRV: "Ventil 24V\n(Steuerausgang Air-Assist Ventil)"
-      AFTS: "Filterturm Sensoren\n(4-20mA o.ä., /TBD/)"
+      AHMI: "HMI Kabel\n(RS485 + 24V zu ESP32-S3 HMI)"
+      AAIRV: "Ventil 24V\n(Air-Assist, gesteuert von Ruida WIND)"
+      AFTS: "Filterturm Bus\n(RS485 zu ESP32 Filterturm)"
     }
 
     Antriebe: "Motorantriebe" {
@@ -110,7 +113,7 @@ Maschine: {
       style.fill: "#f0fdf4"
       style.stroke: "#4ade80"
       RuidaLCD: "Ruida LCD\n(Ruida Touchscreen)"
-      LHMI: "LCD HMI Panel\n(Erweitertes Display)"
+      LHMI: "Display\n(lokal, kurze Leitung zu ESP32-S3 HMI)"
       KS: "Schlüsselschalter\n(Hauptfreigabe)"
       PS: "AN/AUS Schalter\n(Laser ein/ausschalten)"
       ES: "E-Stop\n(Sofortabschaltung)" {
@@ -137,8 +140,11 @@ Maschine: {
       grid-columns: 1
       style.fill: "#f1f5f9"
       style.stroke: "#94a3b8"
-      RFID: "RFID Reader\n(Zugangskontrolle)"
-      ESP: "ESP Top\n(RFID, Status-LEDs, RS485 zu SPS)"
+      RFID: "RFID Reader\n(Zugangskontrolle, lokal)"
+      ESP: "ESP32-S3 HMI\n(Slave: RFID, Display, LEDs, Buttons, RS485)" {
+        style.fill: "#dcfce7"
+        style.stroke: "#16a34a"
+      }
     }
   }
 
@@ -222,14 +228,18 @@ Extern: "" {
     Komp: "Kompressor\n(Air-Assist Druckluft)"
     Ventil: "Ventil\n(Air-Assist, 24V gesteuert)"
     Chiller: "Chiller\n(Wasserkühlung CO2-Röhre)"
-    DS1: "Drucksensor 1\n(Filterturm Kanal 1, /TBD/ 4-20mA)"
-    DS2: "Drucksensor 2\n(Filterturm Kanal 2, /TBD/ 4-20mA)"
+    ESP32FT: "ESP32 Filterturm\n(Slave: I2C Sensoren → RS485)" {
+      style.fill: "#f0fdf4"
+      style.stroke: "#16a34a"
+    }
+    DS1: "Drucksensor 1\n(I2C, Filterturm Kanal 1)"
+    DS2: "Drucksensor 2\n(I2C, Filterturm Kanal 2)"
   }
 
   ExtHMI: "Externes HMI" {
     style.fill: "#fdf4ff"
     style.stroke: "#9333ea"
-    ExtA: "Signalampel\n(rot / gelb / grün / blau / Hupe)" {
+    ExtA: "Signalampel\n(rot / gelb / grün / blau)" {
       style.fill: "#faf5ff"
       style.stroke: "#c084fc"
     }

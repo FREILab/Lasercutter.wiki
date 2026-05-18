@@ -68,29 +68,53 @@ Sie ist als Schnellreferenz gedacht und verweist auf die detaillierte Verdrahtun
 | WP | IN | Laser PSU WP <- DOOR1 <- DOOR2 <- Water_Flow_Relais <- Chiller_Alarm | ok |
 | Chiller Alarm | IN | Water_Flow_Relais NO1 -> Chiller_Alarm -> Laser PSU GND | offen |
 
-## Peripherie: RP2350-ETH-8DI-8RO
+## Master-Controller: Waveshare ESP32-S3-ETH-8DI-8RO
 
 | Signal | Typ | Quelle / Ziel | Status |
 | :--- | :--- | :--- | :--- |
 | Versorgung + | IN | Netzteil 24V | ok |
 | Versorgung - | REF | Netzteil 24V 0V | ok |
-| RS485 A/B | I/O | RFID Reader | ok |
-| Ausgang 1 | OUT | Status LED rot HMI | ok |
-| Ausgang 2 | OUT | Status LED gelb HMI | ok |
-| Ausgang 3 | OUT | Status LED gruen HMI | ok |
-| Ausgang 4 | OUT | Status LED blau HMI | ok |
-| Ausgang 5 | OUT | Anzeige LED rot extern | ok |
-| Ausgang 6 | OUT | Anzeige LED gelb extern | ok |
-| Ausgang 7 | OUT | Anzeige LED gruen extern | ok |
-| Ausgang 8 | OUT | Anzeige LED blau extern | ok |
-| weitere Eingaenge | IN | offen fuer spaetere Sensorik | TBD |
+| RS485 A/B | I/O | Multidrop-Bus: HMI-ESP32-S3, Filterturm-ESP32 | ok |
+| Ethernet | I/O | Öko-System Netzwerk | ok |
+| RO1 | OUT | Spule ABB ESB20-20N-01 Kompressor | ok |
+| RO2 | OUT | Spule ABB ESB20-20N-01 Ventilation | ok |
+| RO3 | OUT | Spule ABB ESB20-20N-01 Chiller | ok |
+| RO4 | OUT | Safety-Relais (in DRPROC-Kette) | ok |
+| RO5 | OUT | Signalampel rot | ok |
+| RO6 | OUT | Signalampel gelb | ok |
+| RO7 | OUT | Signalampel gruen | ok |
+| RO8 | OUT | Signalampel blau | ok |
+| DI1 | IN | Chiller-OK (parallel WP-Kette, informativ) | ok |
+| DI2 | IN | Tuerstatuts (informativ) | ok |
+| DI3 | IN | Durchflusssensor (informativ) | ok |
+| DI4 | IN | Regensensor | ok |
+| DI5–8 | IN | Reserve | TBD |
+
+## Slave HMI: ESP32-S3 (HMI-Compartment)
+
+| Signal | Typ | Quelle / Ziel | Status |
+| :--- | :--- | :--- | :--- |
+| Versorgung 24V | IN | AHMI-Kabel vom Schaltschrank | ok |
+| RS485 A/B | I/O | AHMI-Kabel → Master-Controller | ok |
+| RFID Reader | I/O | lokal, SPI/UART | TBD |
+| Display | OUT | lokal, kurze Leitung | ok |
+| LED Ausgaenge | OUT | HMI Status-LEDs (alle, per Master-Kommando) | ok |
+| Button Eingaenge | IN | HMI Taster (Kühlung, etc.) | ok |
+
+## Slave Filterturm: ESP32
+
+| Signal | Typ | Quelle / Ziel | Status |
+| :--- | :--- | :--- | :--- |
+| RS485 A/B | I/O | Bus → Master-Controller | ok |
+| I2C | I/O | Drucksensoren (lokal) | ok |
 
 ## Offene Punkte
 
 - CN1-2 bis CN1-5 der Ruida sind noch nicht final belegt.
-- Die Versorgung von RFID Reader, LCD RFID Panel und ESP (Top) fehlt noch in der Matrix.
-- COIL-Ansteuerungen der Relais sind noch nicht dokumentiert.
+- RFID Reader: Protokoll und Pinout (SPI / UART) am HMI-ESP klaeren.
 - PE-Fuehrung und Schutzleiter-Konzept sind noch offen.
+- HMI-ESP API-Migration: Legacy-RFID-API auf easyVerwaltung-API umstellen.
+- AHMI-Kabel: genaue Leitungsanzahl und Steckverbinder festlegen (RS485 + 24V + Sicherheitsleitungen).
 
 ## Verweise
 

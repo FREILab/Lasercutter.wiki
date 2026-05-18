@@ -36,20 +36,95 @@ die Türschalter werden beibehalten. Es gibt je zwei von NO und zwei NC an der T
 * NC: [MK04-1B90C-500W](https://mou.sr/41oe7V7)
 * passende magnete: [876-2500000004](https://mou.sr/47XAVyF)
 
-## Steuerung / Peripherie (Mini-SPS + ESP Top)
-Als Peripherie-Controller wird eine **Mini-SPS** (RP2350-ETH-8DI-8RO) im Schaltschrank eingesetzt:
-- RP2350-basiert, Ethernet + isoliertes RS485
-- 8 digitale Eingänge, 8 Relaisausgänge (Leistungsrelais)
-- Kommuniziert via RS485 mit dem ESP Top im HMI-Panel
-- Versorgung 24V
+## Steuerung / Peripherie (ESP32-System)
 
-Im HMI-Panel sitzt ein **ESP Top** (ESP32-basiert) als lokaler Sub-Controller:
-- Liest den RFID-Reader direkt (lokal im HMI-Compartment)
-- Steuert alle Status-LEDs im HMI-Panel
-- Sendet Status und Ereignisse via RS485 an die Mini-SPS im Schaltschrank
-- Kabelverbindung Schaltschrank → HMI: RS485 + 24V + Sicherheitsleitungen (E-Stop etc.)
+Das System besteht aus drei ESP32-Einheiten auf einem gemeinsamen **RS485 Multidrop-Bus**. Alle Einheiten werden mit **PlatformIO** entwickelt und unterstützen **OTA-Updates**. Die Toolchain ist identisch mit dem restlichen Öko-System.
 
-> **Offener Punkt – API-Migration:** Der ESP Top spricht aktuell noch die Legacy-API des Servers für die Laser-RFID-Zugangsberechtigung. Diese muss auf die **easyVerwaltung-API** umgestellt werden.
+### ① Master: Waveshare ESP32-S3-ETH-8DI-8RO (Schaltschrank)
+
+- ESP32-S3, Ethernet, isoliertes RS485, 8 DI (24V), 8 RO (Relais 10A)
+- DIN-Rail-montiert, Versorgung 24V
+- **Sammelt Daten** von HMI-Slave und Filterturm-Slave
+- **Bestimmt Display-Inhalt** (remote an HMI-Slave)
+- **Schaltet Leistungsschütze** (Kompressor, Ventilation, Chiller) über Relaisausgänge
+- **Steuert Signalampel** (4 Farben)
+- **Laser-Freigabelogik:** RFID OK + Druck OK + Chiller OK → Safety-Relais schließt → DRPROC-Kette komplett → Ruida freigegeben
+- **Nachlaufzeit** für Peripherie nach Laser-Ende
+
+**I/O-Belegung:**
+
+| Ausgang | Funktion |
+| :--- | :--- |
+| RO1 | Spule ABB-Schütz Kompressor (24V) |
+| RO2 | Spule ABB-Schütz Ventilation (24V) |
+| RO3 | Spule ABB-Schütz Chiller (24V) |
+| RO4 | Safety-Relais (in DRPROC-Kette) |
+| RO5 | Signalampel rot |
+| RO6 | Signalampel gelb |
+| RO7 | Signalampel grün |
+| RO8 | Signalampel blau |
+
+| Eingang | Funktion |
+| :--- | :--- |
+| DI1 | Chiller-OK (parallel zur WP-Kette, informativ) |
+| DI2 | Türstatus (informativ) |
+| DI3 | Durchflusssensor (informativ) |
+| DI4 | Regensensor |
+| DI5–8 | Reserve |
+
+### ② Slave HMI: ESP32-S3 (HMI-Compartment)
+
+- Identische Hardware wie restliches Öko-System
+- Liest RFID-Reader lokal, sendet Auth-Token per RS485 an Master
+- Display: **Thin Client** — zeigt ausschließlich was der Master schickt
+- Steuert HMI-LEDs und liest Buttons per Kommando vom Master
+- Kabelverbindung Schaltschrank → HMI: RS485 + 24V + Sicherheitsleitungen
+
+> **Offener Punkt – API-Migration:** Der HMI-ESP prüft RFID-Zugangsberechtigung gegen die **easyVerwaltung-API** (WiFi/Ethernet). Legacy-API muss umgestellt werden.
+
+### ③ Slave Filterturm: ESP32
+
+- Liest I2C-Drucksensoren lokal im Filterturm
+- Sendet Druckwerte per RS485 an Master
+- Druckwerte sind **informativ** — kein Safety-Signal (Lasern bei abweichendem Druck möglich)
+
+### Leistungsschütze: ABB ESB20-20N-01
+
+- **2-polig** (L und N werden geschaltet — keine heiße Leitung im Aus-Zustand)
+- 20A / 230V AC, Spule 24V AC/DC
+- Gesteuert durch Waveshare-Relaisausgänge (Spulenstrom ~100mA — Waveshare-Relais werden nicht direkt mit 230V belastet)
+- DIN-Rail-montiert, 3 Stück (Kompressor, Ventilation, Chiller)
+
+### Klemmensystem: WAGO Push-in (werkzeugfrei)
+
+Alle Klemmen Push-in Cage Clamp — kein Schraubenzieher. Alle Litzen mit **Aderendhülsen** (Voraussetzung für werkzeugfreies Stecken bei Litze).
+
+#### Farbkonvention
+
+| Farbe | WAGO-Artikel | Verwendung |
+| :--- | :--- | :--- |
+| **Schwarz** | 280-111 | L — 230V Phase (exklusiv) |
+| **Blau** | 280-104 | N — 230V Neutral (exklusiv) |
+| Grün-Gelb | 280-107 | PE (gesetzlich vorgeschrieben) |
+| Rot | 280-108 | 24V+ |
+| Grau | 280-101 | 24V GND / 0V |
+| Gelb | 280-110 | Signalleitungen (Endschalter, Lampen, Sensoren) |
+| Orange | 280-135 | RS485 |
+| — | 281-Serie (4mm²) | 230V / 48V Leistungsleitungen |
+
+Schwarz und Blau sind **ausschließlich** für 230V reserviert — sofortige visuelle Erkennung von Netzspannung.
+
+#### Beschriftung (Klemmennummern)
+
+Aufsteckmarker **WAGO 283-Serie** passen auf die 280-Serie. Beschriftung mit handelsüblichem Etikettendrucker (z.B. Brother P-Touch, Brady BMP21). Empfohlenes Schema: `X[Gruppe]:[Nummer]` — z.B. `X1:1`, `X1:2`, `X2:1` …
+
+#### Kabelbeschriftung
+
+**HellermannTyton HGDC-Fahnen** (Clip-on Kabelmarkierer):
+- Plastikfahne clippt direkt ans Kabel — kein Werkzeug, nachträglich tauschbar
+- Bedruckt mit demselben Etikettendrucker wie die Klemmenmarker (Brother P-Touch / Brady BMP21)
+- Für alle Kabelquerschnitte im Schaltschrank geeignet
+- Empfohlenes Beschriftungsschema: Gleiche Nummer wie die Zielklemme — z.B. Kabel an `X1:3` trägt Markierung `X1:3` an beiden Enden
 
 ## Laser Control
 Der Ruida Controller empfiehlt für CO2 röhren die analoge steuern statt der PWM Steuerung. Daher wird hier die Steuerung etwas angepasst.
@@ -114,7 +189,8 @@ Empfohlene Schnellreferenzen: [I/O-Matrix](I-O-Matrix.md)
 | Relais Ventilation | Schaltet Abluftlüfter |
 | Relais Chiller | Schaltet Chiller |
 | Water-Flow-Relais | Wasserfluss-Interlock in WP-Kette |
-| Mini-SPS (RP2350-ETH-8DI-8RO) | Relais I/O, RS485 zu ESP Top |
+| Waveshare ESP32-S3-ETH-8DI-8RO | Master-Controller, RS485-Bus, Relais I/O |
+| ABB ESB20-20N-01 (3×) | Leistungsschütz 2-polig, 20A, 24V Spule |
 | Laser Pullup 10k | Pull-Up auf Laser-PSU WP/IN |
 
 ##### Externe Anschlüsse
@@ -158,8 +234,8 @@ Empfohlene Schnellreferenzen: [I/O-Matrix](I-O-Matrix.md)
 ##### Inside (intern)
 | Gerät | Rolle/Kommentar |
 | :--- | :--- |
-| RFID Reader | Zugangskontrolle (lokal am ESP Top) |
-| ESP Top | Sub-Controller HMI: RFID, Status-LEDs, RS485 zu SPS |
+| RFID Reader | Zugangskontrolle (lokal am HMI-ESP) |
+| ESP32-S3 HMI | Slave-Controller: RFID, LEDs, Display, Buttons, RS485 zu Master |
 
 ---
 
@@ -247,13 +323,16 @@ Ruida (CN4) <- Endschalter_Y
 ### Bedienpanel / HMI
 ```
 Ruida (HMI) -> Ruida LCD
-Ruida (HMI) -> LCD HMI Panel
 
-RFID Reader --(lokal)--> ESP Top
-ESP Top -> Status LEDs (HMI)
-ESP Top --(RS485 via AHMI)--> Mini-SPS (Schaltschrank)
+RS485 Multidrop-Bus:
+  Waveshare ESP32-S3 (Master, Schaltschrank)
+    <-> ESP32-S3 HMI (Slave, HMI-Compartment)
+    <-> ESP32 Filterturm (Slave)
 
-Kühlung aktivieren (Taster) -> ESP Top --(RS485 via AHMI)--> Mini-SPS -> Relais Chiller
+RFID Reader --(lokal)--> ESP32-S3 HMI --(RS485)--> Master
+Master --> ESP32-S3 HMI: Display-Inhalt, LED-Kommandos
+Kühlung-Taster --> ESP32-S3 HMI --(RS485)--> Master --> ABB ESB20-20N-01 (Chiller/Ventilation/Kompressor)
+Master: RFID OK + Druck OK + Chiller OK --> Safety-Relais --> DRPROC-Kette --> Ruida
 
 ```
 
