@@ -72,9 +72,9 @@ Das System besteht aus drei ESP32-Einheiten auf einem gemeinsamen **RS485 Multid
 | DI4 | Regensensor |
 | DI5–8 | Reserve |
 
-### ② Slave HMI: ESP32-S3 (HMI-Compartment)
+### ② Slave HMI: Waveshare ESP32-S3-RS485-CAN (HMI-Compartment)
 
-- Identische Hardware wie restliches Öko-System
+- ESP32-S3, 7–36V DC Eingang (direkt von 24V-Rail), isoliertes RS485 onboard
 - Liest RFID-Reader lokal, sendet Auth-Token per RS485 an Master
 - Display: **Thin Client** — zeigt ausschließlich was der Master schickt
 - Steuert HMI-LEDs und liest Buttons per Kommando vom Master
@@ -82,8 +82,9 @@ Das System besteht aus drei ESP32-Einheiten auf einem gemeinsamen **RS485 Multid
 
 > **Offener Punkt – API-Migration:** Der HMI-ESP prüft RFID-Zugangsberechtigung gegen die **easyVerwaltung-API** (WiFi/Ethernet). Legacy-API muss umgestellt werden.
 
-### ③ Slave Filterturm: ESP32
+### ③ Slave Filterturm: Waveshare ESP32-S3-RS485-CAN
 
+- ESP32-S3, 7–36V DC Eingang, isoliertes RS485 onboard — gleiche Hardware wie HMI-Slave
 - Liest I2C-Drucksensoren lokal im Filterturm
 - Sendet Druckwerte per RS485 an Master
 - Druckwerte sind **informativ** — kein Safety-Signal (Lasern bei abweichendem Druck möglich)
@@ -235,7 +236,7 @@ Empfohlene Schnellreferenzen: [I/O-Matrix](I-O-Matrix.md)
 | Gerät | Rolle/Kommentar |
 | :--- | :--- |
 | RFID Reader | Zugangskontrolle (lokal am HMI-ESP) |
-| ESP32-S3 HMI | Slave-Controller: RFID, LEDs, Display, Buttons, RS485 zu Master |
+| Waveshare ESP32-S3-RS485-CAN | Slave HMI: RFID, LEDs, Display, Buttons, RS485 zu Master |
 
 ---
 
@@ -288,17 +289,18 @@ Empfohlene Schnellreferenzen: [I/O-Matrix](I-O-Matrix.md)
 | Filterturm | Abluft-Filteranlage |
 | Lüfter | Ventilation Abluft |
 | Kompressor | Air-Assist Druckluft |
-| Ventil | Air-Assist Ventil, 24V gesteuert |
+| Ventil | Air-Assist Ventil, 24V gesteuert von Ruida |
 | Chiller | Wasserkühlung CO2-Röhre |
-| Drucksensor 1 | Filterturm Kanal 1, Protokoll /TBD/ (4-20mA o.ä.) |
-| Drucksensor 2 | Filterturm Kanal 2, Protokoll /TBD/ (4-20mA o.ä.) |
+| Waveshare ESP32-S3-RS485-CAN | Slave Filterturm: I2C Drucksensoren → RS485 |
+| Drucksensor 1 | Filterturm Kanal 1, I2C |
+| Drucksensor 2 | Filterturm Kanal 2, I2C |
 
 #### Externes HMI
 
 ##### Signalampel
 | Gerät | Rolle/Kommentar |
 | :--- | :--- |
-| Signalampel | Externe Statusanzeige: rot / gelb / grün / blau / Hupe |
+| Signalampel | Externe Statusanzeige: rot / gelb / grün / blau |
 
 ---
 
@@ -325,9 +327,9 @@ Ruida (CN4) <- Endschalter_Y
 Ruida (HMI) -> Ruida LCD
 
 RS485 Multidrop-Bus:
-  Waveshare ESP32-S3 (Master, Schaltschrank)
-    <-> ESP32-S3 HMI (Slave, HMI-Compartment)
-    <-> ESP32 Filterturm (Slave)
+  Waveshare ESP32-S3-ETH-8DI-8RO (Master, Schaltschrank)
+    <-> Waveshare ESP32-S3-RS485-CAN (Slave HMI, HMI-Compartment)
+    <-> Waveshare ESP32-S3-RS485-CAN (Slave Filterturm)
 
 RFID Reader --(lokal)--> ESP32-S3 HMI --(RS485)--> Master
 Master --> ESP32-S3 HMI: Display-Inhalt, LED-Kommandos

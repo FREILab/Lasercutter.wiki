@@ -37,10 +37,6 @@ Maschine: {
       style.stroke: "#93c5fd"
       Ruida: "Ruida RDC644G/S\n(Haupt-CNC-Controller)"
       WP10k: "WP 10k Pull-Down\n(Signalstabilisierung WP1)"
-      Opto: "Optische Barriere\n(SPS liest Endstops & Sensoren isoliert)" {
-        style.fill: "#fee2e2"
-        style.stroke: "#dc2626"
-      }
     }
 
     Leistung: "Leistung & Versorgung" {
@@ -125,7 +121,7 @@ Maschine: {
         grid-columns: 2
         style.fill: "#dcfce7"
         style.stroke: "#86efac"
-        COM_SPS: "COM SPS OK (rot/grün)"
+        COM_ESP: "COM ESP32 OK (rot/grün)"
         Wasser: "Wasser OK (rot/grün)"
         Durchfluss: "Durchfluss OK (rot/grün)"
         Druck: "Druck OK (rot/gelb/grün)"
@@ -141,7 +137,7 @@ Maschine: {
       style.fill: "#f1f5f9"
       style.stroke: "#94a3b8"
       RFID: "RFID Reader\n(Zugangskontrolle, lokal)"
-      ESP: "ESP32-S3 HMI\n(Slave: RFID, Display, LEDs, Buttons, RS485)" {
+      ESP: "Waveshare ESP32-S3-RS485-CAN\n(Slave HMI: RFID, Display, LEDs, Buttons)" {
         style.fill: "#dcfce7"
         style.stroke: "#16a34a"
       }
@@ -228,7 +224,7 @@ Extern: "" {
     Komp: "Kompressor\n(Air-Assist Druckluft)"
     Ventil: "Ventil\n(Air-Assist, 24V gesteuert)"
     Chiller: "Chiller\n(Wasserkühlung CO2-Röhre)"
-    ESP32FT: "ESP32 Filterturm\n(Slave: I2C Sensoren → RS485)" {
+    ESP32FT: "Waveshare ESP32-S3-RS485-CAN\n(Slave Filterturm: I2C → RS485)" {
       style.fill: "#f0fdf4"
       style.stroke: "#16a34a"
     }
