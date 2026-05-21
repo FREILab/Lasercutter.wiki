@@ -69,9 +69,7 @@ Das System besteht aus drei ESP32-Einheiten auf einem gemeinsamen **RS485 Multid
 | DI4 | Regensensor |
 | DI5–8 | Reserve |
 
-| GPIO (Extension-Header) | Funktion |
-| :--- | :--- |
-| GPIO /TBD/ | 1-Wire Bus: Temperatursensor Eingang + Ausgang (DS18B20, Röhren Compartment) |
+| RS485 (Modbus RTU) | Waveshare 4-Ch DC Monitor (SKU 33931): Temperatursensor Eingang + Ausgang (analog, Röhren Compartment) |
 
 ### ② Slave HMI: Waveshare ESP32-S3-RS485-CAN (HMI-Compartment)
 
@@ -200,6 +198,7 @@ Empfohlene Schnellreferenzen: [I/O-Matrix](I-O-Matrix.md)
 | Relais Chiller | Schaltet Chiller |
 | Water-Flow-Relais | Wasserfluss-Interlock in WP-Kette |
 | Waveshare ESP32-S3-ETH-8DI-8RO | Master-Controller, RS485-Bus, Relais I/O |
+| Waveshare 4-Ch DC Monitor (SKU 33931) | 16-bit Analog-Erfassung, Modbus RTU → Master RS485 |
 | ABB ESB20-20N-01 (3×) | Leistungsschütz 2-polig, 20A, 24V Spule |
 | Laser Pullup 10k | Pull-Up auf Laser-PSU WP/IN |
 
@@ -257,8 +256,8 @@ Empfohlene Schnellreferenzen: [I/O-Matrix](I-O-Matrix.md)
 | Spiegel 1 | Erster Umlenkspiegel |
 | Durchflusssensor | Kühlwasser-Durchfluss |
 | Wanne / Regensensor | Leck-Erkennung unter der Röhre |
-| Temperatursensor Eingang | Kühlwasser-Temperatur vor Röhre (= Chiller-Ausgang), 1-Wire |
-| Temperatursensor Ausgang | Kühlwasser-Temperatur nach Röhre (= Chiller-Eingang), 1-Wire |
+| Temperatursensor Eingang | Kühlwasser-Temperatur vor Röhre (= Chiller-Ausgang), analog → Schaltschrank |
+| Temperatursensor Ausgang | Kühlwasser-Temperatur nach Röhre (= Chiller-Eingang), analog → Schaltschrank |
 
 ---
 
@@ -352,9 +351,9 @@ Drucksensor 2 (I2C, lokal) --> ESP32-S3 Sub-Board Filterturm --(RS485)--> Master
 
 ### Temperatursensorik (Röhren Compartment)
 ```
-Temp-Sensor Eingang (DS18B20) --+
-                                +--(1-Wire Bus)--> Waveshare Master: [GPIO Extension /TBD/]
-Temp-Sensor Ausgang (DS18B20) --+
+Temp-Sensor Eingang (analog) --+
+                               +--(Analogkabel, Röhren Compartment → Schaltschrank)--> Waveshare 4-Ch DC Monitor (SKU 33931) --(RS485 Modbus RTU)--> Master
+Temp-Sensor Ausgang (analog) --+
 ```
 
 ### Einspeisung und Freigabe
@@ -1027,23 +1026,34 @@ Siehe ACHSIG (Schaltschrank – Externe Anschlüsse).
 
 ---
 
-#### Gerät: Temperatursensor Eingang (DS18B20, vor Röhre)
+#### Gerät: Waveshare 4-Ch DC Monitor (SKU 33931, Schaltschrank)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| VCC | /TBD/ (3.3V oder parasitär) |
+| CH1 | Temperatursensor Eingang: [Analogausgang] (Kabel aus Röhren Compartment) |
+| CH2 | Temperatursensor Ausgang: [Analogausgang] (Kabel aus Röhren Compartment) |
+| CH3–4 | Reserve |
+| RS485 A | Waveshare ESP32-S3-ETH-8DI-8RO: [RS485 A] |
+| RS485 B | Waveshare ESP32-S3-ETH-8DI-8RO: [RS485 B] |
+| VCC | /TBD/ (Versorgung lt. Datenblatt prüfen) |
 | GND | /TBD/ |
-| DQ (1-Wire) | Waveshare ESP32-S3-ETH-8DI-8RO: [GPIO /TBD/ Extension-Header] |
 
 ---
 
-#### Gerät: Temperatursensor Ausgang (DS18B20, nach Röhre)
+#### Gerät: Temperatursensor Eingang (analog, vor Röhre)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| VCC | /TBD/ (3.3V oder parasitär) |
+| VCC | /TBD/ |
 | GND | /TBD/ |
-| DQ (1-Wire) | gemeinsamer 1-Wire Bus mit Temperatursensor Eingang |
+| Signal (analog) | Waveshare 4-Ch DC Monitor: [CH1] |
 
-> **Hinweis:** Beide DS18B20 werden auf einem gemeinsamen 1-Wire Bus betrieben (adressierbar per 64-bit ROM-Code). Nur eine Leitung vom Röhren Compartment zum Schaltschrank nötig. GPIO-Verfügbarkeit auf Waveshare Extension-Header prüfen.
+---
+
+#### Gerät: Temperatursensor Ausgang (analog, nach Röhre)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| VCC | /TBD/ |
+| GND | /TBD/ |
+| Signal (analog) | Waveshare 4-Ch DC Monitor: [CH2] |
 
 ---
 
@@ -1140,11 +1150,10 @@ Laserröhre -> Spiegel 1 -> Spiegel 2 -> Spiegel 3 -> Linse -> Werkstück
 - Optische Barriere: genaue I/O-Zuordnung zu Mini-SPS und Sensoren
 - PSU 24V A vs. PSU 24V B: genaue Lastverteilung dokumentieren
 - Signalampel GPIO-Pinout: freie GPIO-Pins auf HMI-Slave (Waveshare ESP32-S3-RS485-CAN) für 4 Farben bestätigen
-- **Sensorauswahl offen – Temperatursensoren:** konkretes Modell wählen (DS18B20 1-Wire vorgeschlagen, Messbereich/Genauigkeit prüfen)
+- **Sensorauswahl offen – Temperatursensoren:** Sensortyp für Waveshare DC Monitor wählen (Spannungsausgang 0–10V oder 4–20mA); Messbereich und Versorgungsspannung des Moduls prüfen (Datenblatt SKU 33931)
 - **Sensorauswahl offen – Durchflusssensor:** konkretes Modell wählen (digitaler Ausgang, 24V-kompatibel für Master ESP DI3); Water_Flow_Relais Spulensteuerung bei neuem Sensor klären
 - **Sensorauswahl offen – Regensensor:** konkretes Modell wählen (digitaler Ausgang für Master ESP DI4)
-- Temperatursensoren: Waveshare Extension-Header GPIO-Pinout prüfen — freien GPIO für 1-Wire Bus (Eingang + Ausgang) bestätigen
-- Temperatursensoren: Kabelführung Röhren Compartment → Schaltschrank planen (1-Wire + GND, kleines Kabel genügt)
+- Temperatursensoren: Kabelführung Röhren Compartment → Schaltschrank planen (Analogleitung + Versorgung zum DC Monitor)
 - AHMI Kabel: genaue Leitungsanzahl und Steckverbinder festlegen (RS485 + 24V + Sicherheitsleitungen)
 - ESP Top RFID-Interface: Protokoll und Pinout (SPI / UART) klären
 - AFTS Kabel: Leitungsanzahl und Steckverbinder festlegen (RS485 + 24V)
