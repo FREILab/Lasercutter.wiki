@@ -59,10 +59,7 @@ Das System besteht aus drei ESP32-Einheiten auf einem gemeinsamen **RS485 Multid
 | RO2 | Spule ABB-Schütz Ventilation (24V) |
 | RO3 | Spule ABB-Schütz Chiller (24V) |
 | RO4 | Safety-Relais (in DRPROC-Kette) |
-| RO5 | Signalampel rot |
-| RO6 | Signalampel gelb |
-| RO7 | Signalampel grün |
-| RO8 | Signalampel blau |
+| RO5–8 | Reserve |
 
 | Eingang | Funktion |
 | :--- | :--- |
@@ -72,13 +69,25 @@ Das System besteht aus drei ESP32-Einheiten auf einem gemeinsamen **RS485 Multid
 | DI4 | Regensensor |
 | DI5–8 | Reserve |
 
+| GPIO (Extension-Header) | Funktion |
+| :--- | :--- |
+| GPIO /TBD/ | 1-Wire Bus: Temperatursensor Eingang + Ausgang (DS18B20, Röhren Compartment) |
+
 ### ② Slave HMI: Waveshare ESP32-S3-RS485-CAN (HMI-Compartment)
 
 - ESP32-S3, 7–36V DC Eingang (direkt von 24V-Rail), isoliertes RS485 onboard
 - Liest RFID-Reader lokal, sendet Auth-Token per RS485 an Master
 - Display: **Thin Client** — zeigt ausschließlich was der Master schickt
 - Steuert HMI-LEDs und liest Buttons per Kommando vom Master
+- **Treibt Signalampel** (4 Farben) direkt per GPIO — Kommandos kommen vom Master via RS485
 - Kabelverbindung Schaltschrank → HMI: RS485 + 24V + Sicherheitsleitungen
+
+| GPIO (HMI-Slave) | Funktion |
+| :--- | :--- |
+| GPIO /TBD/ | Signalampel rot |
+| GPIO /TBD/ | Signalampel gelb |
+| GPIO /TBD/ | Signalampel grün |
+| GPIO /TBD/ | Signalampel blau |
 
 > **Offener Punkt – API-Migration:** Der HMI-ESP prüft RFID-Zugangsberechtigung gegen die **easyVerwaltung-API** (WiFi/Ethernet). Legacy-API muss umgestellt werden.
 
@@ -217,6 +226,7 @@ Empfohlene Schnellreferenzen: [I/O-Matrix](I-O-Matrix.md)
 ##### Exposed (außen zugänglich)
 | Gerät | Rolle/Kommentar |
 | :--- | :--- |
+| Signalampel | Statusanzeige rot / gelb / grün / blau, gesteuert vom HMI-Slave |
 | Ruida LCD | Ruida Touchscreen |
 | LCD HMI Panel | Erweitertes Display |
 | Schlüsselschalter | Hauptfreigabe |
@@ -247,6 +257,8 @@ Empfohlene Schnellreferenzen: [I/O-Matrix](I-O-Matrix.md)
 | Spiegel 1 | Erster Umlenkspiegel |
 | Durchflusssensor | Kühlwasser-Durchfluss |
 | Wanne / Regensensor | Leck-Erkennung unter der Röhre |
+| Temperatursensor Eingang | Kühlwasser-Temperatur vor Röhre (= Chiller-Ausgang), 1-Wire |
+| Temperatursensor Ausgang | Kühlwasser-Temperatur nach Röhre (= Chiller-Eingang), 1-Wire |
 
 ---
 
@@ -295,12 +307,6 @@ Empfohlene Schnellreferenzen: [I/O-Matrix](I-O-Matrix.md)
 | Drucksensor 1 | Filterturm Kanal 1, I2C |
 | Drucksensor 2 | Filterturm Kanal 2, I2C |
 
-#### Externes HMI
-
-##### Signalampel
-| Gerät | Rolle/Kommentar |
-| :--- | :--- |
-| Signalampel | Externe Statusanzeige: rot / gelb / grün / blau |
 
 ---
 
@@ -340,8 +346,15 @@ Master: RFID OK + Druck OK + Chiller OK --> Safety-Relais --> DRPROC-Kette --> R
 
 ### Filterturm Sensorik
 ```
-Drucksensor 1 (Filterturm) --(4-20mA/TBD via AFTS)--> Mini-SPS
-Drucksensor 2 (Filterturm) --(4-20mA/TBD via AFTS)--> Mini-SPS
+Drucksensor 1 (I2C, lokal) --> ESP32-S3 Sub-Board Filterturm --(RS485)--> Master
+Drucksensor 2 (I2C, lokal) --> ESP32-S3 Sub-Board Filterturm --(RS485)--> Master
+```
+
+### Temperatursensorik (Röhren Compartment)
+```
+Temp-Sensor Eingang (DS18B20) --+
+                                +--(1-Wire Bus)--> Waveshare Master: [GPIO Extension /TBD/]
+Temp-Sensor Ausgang (DS18B20) --+
 ```
 
 ### Einspeisung und Freigabe
@@ -787,15 +800,14 @@ Pro Gerät eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ---
 
-#### Gerät: AFTS (Filterturm Sensor Interface)
+#### Gerät: AFTS (Filterturm RS485-Anschluss)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| Signal+ | Mini-SPS: [/TBD/ Eingang] |
-| Signal- | /TBD/ |
-| VCC | /TBD/ (falls Sensor-Versorgung nötig) |
-| GND | /TBD/ |
-| <- Extern | Drucksensor 1: [Signal], Drucksensor 2: [Signal] |
-| Protokoll | /TBD/ (aktuell SPI, Ziel: 4-20mA oder vergleichbares Industrieprotokoll) |
+| RS485 A | Waveshare Master: [RS485 A] ↔ ESP32 Sub-Board Filterturm: [RS485 A] |
+| RS485 B | Waveshare Master: [RS485 B] ↔ ESP32 Sub-Board Filterturm: [RS485 B] |
+| 24V | PSU 24V: [24V] → ESP32 Sub-Board Filterturm: [VCC] |
+| GND | PSU 24V: [0V] → ESP32 Sub-Board Filterturm: [GND] |
+| <- Extern | ESP32 Sub-Board Filterturm (liest Drucksensoren per I2C lokal) |
 
 ---
 
@@ -903,17 +915,16 @@ Pro Gerät eine Anschlussliste. Unbekannte Verbindungen sind mit /TBD/ markiert.
 
 ### Externe Anzeige
 
-#### Gerät: Signalampel (extern)
+#### Gerät: Signalampel (am HMI)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| rot | /TBD/ |
-| gelb | /TBD/ |
-| grün | /TBD/ |
-| blau | /TBD/ |
+| rot | Waveshare ESP32-S3-RS485-CAN HMI: [GPIO /TBD/] |
+| gelb | Waveshare ESP32-S3-RS485-CAN HMI: [GPIO /TBD/] |
+| grün | Waveshare ESP32-S3-RS485-CAN HMI: [GPIO /TBD/] |
+| blau | Waveshare ESP32-S3-RS485-CAN HMI: [GPIO /TBD/] |
 | Hupe | /TBD/ |
-| VCC | /TBD/ |
-| GND | /TBD/ |
-| Treiber | /TBD/ (Mini-SPS Ausgänge bereits belegt — separaten Controller oder Erweiterung prüfen) |
+| VCC | PSU 24V: [24V] |
+| GND | PSU 24V: [0V] |
 
 ---
 
@@ -996,12 +1007,14 @@ Siehe ACHSIG (Schaltschrank – Externe Anschlüsse).
 
 ### Röhren Compartment
 
-#### Gerät: Durchflusssensor
+#### Gerät: Durchflusssensor (neu)
 | Anschluss | Verbunden mit |
 | :--- | :--- |
-| VCC | /TBD/ |
-| GND | /TBD/ |
-| Signal | Water_Flow_Relais: [COIL] oder Mini-SPS: [/TBD/ Eingang] |
+| VCC | /TBD/ (24V oder 5V je nach Sensortyp) |
+| GND | PSU 24V: [0V] |
+| Signal | Waveshare ESP32-S3-ETH-8DI-8RO: [DI3] |
+
+> **Hinweis:** Neuer Sensor mit digitalem Ausgang direkt am Master ESP (DI3 = Durchfluss informativ). Spulensteuerung des Water_Flow_Relais /TBD/ klären.
 
 ---
 
@@ -1010,7 +1023,27 @@ Siehe ACHSIG (Schaltschrank – Externe Anschlüsse).
 | :--- | :--- |
 | VCC | /TBD/ |
 | GND | /TBD/ |
-| Signal | Mini-SPS: [/TBD/ Eingang] |
+| Signal | Waveshare ESP32-S3-ETH-8DI-8RO: [DI4] |
+
+---
+
+#### Gerät: Temperatursensor Eingang (DS18B20, vor Röhre)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| VCC | /TBD/ (3.3V oder parasitär) |
+| GND | /TBD/ |
+| DQ (1-Wire) | Waveshare ESP32-S3-ETH-8DI-8RO: [GPIO /TBD/ Extension-Header] |
+
+---
+
+#### Gerät: Temperatursensor Ausgang (DS18B20, nach Röhre)
+| Anschluss | Verbunden mit |
+| :--- | :--- |
+| VCC | /TBD/ (3.3V oder parasitär) |
+| GND | /TBD/ |
+| DQ (1-Wire) | gemeinsamer 1-Wire Bus mit Temperatursensor Eingang |
+
+> **Hinweis:** Beide DS18B20 werden auf einem gemeinsamen 1-Wire Bus betrieben (adressierbar per 64-bit ROM-Code). Nur eine Leitung vom Röhren Compartment zum Schaltschrank nötig. GPIO-Verfügbarkeit auf Waveshare Extension-Header prüfen.
 
 ---
 
@@ -1029,7 +1062,7 @@ Arbeitsraum -> Abluftleitung -> Lüfter (Filterturm) -> Abluftausgang
 | Kompressor N | AKOMP: [N] |
 | Ventilation L | AVENT: [L] |
 | Ventilation N | AVENT: [N] |
-| SPI (Drucksensoren) | ASPI |
+| RS485 + 24V | AFTS: [RS485 + 24V] → ESP32 Sub-Board Filterturm |
 
 ---
 
@@ -1106,12 +1139,16 @@ Laserröhre -> Spiegel 1 -> Spiegel 2 -> Spiegel 3 -> Linse -> Werkstück
 - WP1 Fail-Safe Logik mit Ruida-Parametern final prüfen
 - Optische Barriere: genaue I/O-Zuordnung zu Mini-SPS und Sensoren
 - PSU 24V A vs. PSU 24V B: genaue Lastverteilung dokumentieren
-- Externe Anzeige LEDs: Treiber klären (ESP Top oder separater Controller)
-- Durchflusssensor: Signal-Routing (direkt zu WFR Spule oder via Mini-SPS)
+- Signalampel GPIO-Pinout: freie GPIO-Pins auf HMI-Slave (Waveshare ESP32-S3-RS485-CAN) für 4 Farben bestätigen
+- **Sensorauswahl offen – Temperatursensoren:** konkretes Modell wählen (DS18B20 1-Wire vorgeschlagen, Messbereich/Genauigkeit prüfen)
+- **Sensorauswahl offen – Durchflusssensor:** konkretes Modell wählen (digitaler Ausgang, 24V-kompatibel für Master ESP DI3); Water_Flow_Relais Spulensteuerung bei neuem Sensor klären
+- **Sensorauswahl offen – Regensensor:** konkretes Modell wählen (digitaler Ausgang für Master ESP DI4)
+- Temperatursensoren: Waveshare Extension-Header GPIO-Pinout prüfen — freien GPIO für 1-Wire Bus (Eingang + Ausgang) bestätigen
+- Temperatursensoren: Kabelführung Röhren Compartment → Schaltschrank planen (1-Wire + GND, kleines Kabel genügt)
 - AHMI Kabel: genaue Leitungsanzahl und Steckverbinder festlegen (RS485 + 24V + Sicherheitsleitungen)
 - ESP Top RFID-Interface: Protokoll und Pinout (SPI / UART) klären
-- AFTS: Sensorprotokoll festlegen (4-20mA bevorzugt) und Kabeltyp zum Filterturm klären
-- Drucksensoren Filterturm: Sensortyp auswaehlen der 4-20mA oder Industrieprotokoll unterstuetzt
+- AFTS Kabel: Leitungsanzahl und Steckverbinder festlegen (RS485 + 24V)
+- Drucksensoren Filterturm: konkreten I2C-Sensortyp auswählen (Differenzdruck, Messbereich definieren)
 - **ESP Top API-Migration:** Aktuell Legacy-API für RFID-Zugangsberechtigung — auf easyVerwaltung-API umstellen
 
 ## Teststatus
