@@ -1,7 +1,9 @@
 # I/O-Matrix
 
 Diese Seite fasst die relevanten Ein- und Ausgaenge der neuen Lasercutter-Elektronik zusammen.
-Sie ist als Schnellreferenz gedacht und verweist auf die detaillierte Verdrahtung in [Revision:-Elektronik](Revision:-Elektronik.md).
+Sie ist als Schnellreferenz gedacht.
+
+> **Abgeleitete Sicht.** Verbindliche Verdrahtungsquelle ist der **[Verdrahtungsplan](Verdrahtungsplan.md)** (Klemmenplan). Diese Matrix zeigt die *logische* I/O-Ebene; bei Widerspruch gilt der Verdrahtungsplan.
 
 ## Legende
 
@@ -80,10 +82,10 @@ Sie ist als Schnellreferenz gedacht und verweist auf die detaillierte Verdrahtun
 | RO2 | OUT | Spule ABB ESB20-20N-01 Ventilation | ok |
 | RO3 | OUT | Spule ABB ESB20-20N-01 Chiller | ok |
 | RO4 | OUT | Safety-Relais (in DRPROC-Kette) | ok |
-| RO5 | OUT | Signalampel rot | ok |
-| RO6 | OUT | Signalampel gelb | ok |
-| RO7 | OUT | Signalampel gruen | ok |
-| RO8 | OUT | Signalampel blau | ok |
+| RO5 | OUT | Signalampel rot | ⚠️ |
+| RO6 | OUT | Signalampel gelb | ⚠️ |
+| RO7 | OUT | Signalampel gruen | ⚠️ |
+| RO8 | OUT | Signalampel blau | ⚠️ |
 | DI1 | IN | Chiller-OK (parallel WP-Kette, informativ) | ok |
 | DI2 | IN | Tuerstatuts (informativ) | ok |
 | DI3 | IN | Durchflusssensor (informativ) | ok |
@@ -110,6 +112,7 @@ Sie ist als Schnellreferenz gedacht und verweist auf die detaillierte Verdrahtun
 
 ## Offene Punkte
 
+- ⚠️ Signalampel: hier an Master RO5–8 geführt, in [Revision:-Elektronik](Revision:-Elektronik.md) am HMI-Slave-GPIO. Konflikt offen — siehe [Verdrahtungsplan §5](Verdrahtungsplan.md#5-konflikte--offene-entscheidungen).
 - CN1-2 bis CN1-5 der Ruida sind noch nicht final belegt.
 - RFID Reader: Protokoll und Pinout (SPI / UART) am HMI-ESP klaeren.
 - PE-Fuehrung und Schutzleiter-Konzept sind noch offen.
